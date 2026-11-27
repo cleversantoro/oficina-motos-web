@@ -233,7 +233,7 @@ export class FornecedorLista implements OnInit {
   }
 
   displayName(f: Fornecedor): string {
-    return f.nomeFantasia || f.razaoSocial;
+    return f.nomeFantasia || f.razaoSocial || f.codigo || '—';
   }
 
   next(): void {

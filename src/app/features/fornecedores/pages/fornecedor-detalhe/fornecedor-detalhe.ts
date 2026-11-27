@@ -54,19 +54,18 @@ export class FornecedorDetalhe implements OnInit {
     forkJoin({
       fornecedor: this.svc.get(id),
       representantes: this.svc.representantes({ fornecedorId: id }),
-      enderecos: this.svc.enderecos({ fornecedorId: id }),
       bancos: this.svc.bancos({ fornecedorId: id }),
-      documentos: this.svc.documentos({ fornecedorId: id }),
       certificacoes: this.svc.certificacoes({ fornecedorId: id }),
       avaliacoes: this.svc.avaliacoes({ fornecedorId: id }),
       todosSegmentos: this.svc.segmentos(),
     }).subscribe({
       next: (data: any) => {
         this.fornecedor = data.fornecedor as Fornecedor;
+        const pessoa = data.fornecedor?.pessoa;
         this.representantes = (data.representantes as FornecedorRepresentante[]) ?? [];
-        this.enderecos = (data.enderecos as FornecedorEndereco[]) ?? [];
+        this.enderecos = (pessoa?.enderecos as FornecedorEndereco[]) ?? [];
         this.bancos = (data.bancos as FornecedorBanco[]) ?? [];
-        this.documentos = (data.documentos as FornecedorDocumento[]) ?? [];
+        this.documentos = (pessoa?.documentos as FornecedorDocumento[]) ?? [];
         this.certificacoes = (data.certificacoes as FornecedorCertificacao[]) ?? [];
         this.avaliacoes = (data.avaliacoes as FornecedorAvaliacao[]) ?? [];
         this.todosSegmentos = (data.todosSegmentos as FornecedorSegmento[]) ?? [];
@@ -107,10 +106,11 @@ export class FornecedorDetalhe implements OnInit {
     return '★'.repeat(n) + '☆'.repeat(5 - n);
   }
 
-  avatarColor(nome: string): string {
+  avatarColor(nome: string | null | undefined): string {
+    const safe = nome ?? '';
     const colors = ['#0ea5e9', '#8b5cf6', '#ec4899', '#f59e0b', '#10b981'];
     let hash = 0;
-    for (let i = 0; i < nome.length; i++) hash = nome.charCodeAt(i) + ((hash << 5) - hash);
+    for (let i = 0; i < safe.length; i++) hash = safe.charCodeAt(i) + ((hash << 5) - hash);
     return colors[Math.abs(hash) % colors.length];
   }
 
