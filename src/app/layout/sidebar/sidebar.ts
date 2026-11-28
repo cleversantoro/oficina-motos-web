@@ -76,7 +76,7 @@ export class AppSidebar implements OnInit {
     { label: 'Motos', icon: 'fa-shield-halved', route: '/motos', hint: 'Frota e fichas' },
     { label: 'Estoque', icon: 'fa-box', route: '/estoque', hint: 'Pecas e reposicao' },
     { label: 'Fornecedores', icon: 'fa-inbox', route: '/fornecedores', hint: 'Parcerias e compras' },
-    { label: 'Mecanicos', icon: 'fa-gear', route: '/mecanicos', hint: 'Equipe e produtividade' },
+    { label: 'Prestadores', icon: 'fa-user-gear', route: '/prestadores', hint: 'Equipe e mecanicos' },
     { label: 'Ordens de Servico', icon: 'fa-briefcase', route: '/ordens', hint: 'Fila da oficina' },
     {
       label: 'Financeiro',

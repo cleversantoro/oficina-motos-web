@@ -38,6 +38,23 @@ export const apiPaths = {
     certificacoes: '/api/v1/FornecedorCertificacoes',
     avaliacoes: '/api/v1/FornecedorAvaliacoes',
   },
+  pessoas: {
+    base: '/api/v1/Pessoas',
+    pf: '/api/v1/PessoasPf',
+    pj: '/api/v1/PessoasPj',
+    contatos: '/api/v1/PessoasContatos',
+    enderecos: '/api/v1/PessoasEnderecos',
+    documentos: '/api/v1/PessoasDocumentos',
+    anexos: '/api/v1/PessoasAnexos',
+  },
+  prestadores: {
+    base: '/api/v1/Prestadores',
+    atividades: '/api/v1/AtividadesProfissionais',
+    prestadoresAtividades: '/api/v1/PrestadoresAtividades',
+    disponibilidades: '/api/v1/PrestadoresDisponibilidades',
+    experiencias: '/api/v1/PrestadoresExperiencias',
+    certificacoes: '/api/v1/PrestadoresCertificacoes',
+  },
   mecanicos: {
     base: '/api/v1/Mecanicos',
     especialidades: '/api/v1/MecanicoEspecialidades',

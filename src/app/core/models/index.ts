@@ -2,6 +2,7 @@
 export * from './common';
 export * from './cliente';
 export * from './mecanico';
+export * from './prestador';
 export * from './veiculo';
 export * from './fornecedor';
 export * from './estoque';

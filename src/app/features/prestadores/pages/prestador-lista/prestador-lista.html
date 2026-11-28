@@ -1,0 +1,149 @@
+<section class="prest-shell">
+  <header class="lista-header">
+    <div class="header-title">
+      <div>
+        <p class="eyebrow">Equipe & Especialistas</p>
+        <div class="title-row">
+          <h1>Prestadores</h1>
+          <span class="count-pill">{{ filtered().length }} registros</span>
+        </div>
+      </div>
+    </div>
+    <div class="header-actions">
+      @if (canCreate()) {
+        <button class="btn-cta" type="button" routerLink="/prestadores/novo">
+          + Novo Prestador
+        </button>
+      }
+    </div>
+  </header>
+
+  <section class="kpi-strip" aria-label="Resumo de prestadores">
+    <article class="kpi-card">
+      <span class="kpi-label">Total</span>
+      <strong class="kpi-value">{{ totalPrestadores() }}</strong>
+    </article>
+    <article class="kpi-card kpi-success">
+      <span class="kpi-label">Ativos</span>
+      <strong class="kpi-value">{{ totalAtivos() }}</strong>
+    </article>
+    <article class="kpi-card kpi-accent">
+      <span class="kpi-label">Mecânicos</span>
+      <strong class="kpi-value">{{ totalMecanicos() }}</strong>
+    </article>
+    <article class="kpi-card kpi-info">
+      <span class="kpi-label">Terceirizados</span>
+      <strong class="kpi-value">{{ totalTerceirizados() }}</strong>
+    </article>
+  </section>
+
+  <section class="filters-bar" aria-label="Filtros de prestadores">
+    <div class="status-filters" role="group" aria-label="Filtrar por status">
+      @for (opt of statusOptions; track opt.value) {
+        <button
+          type="button"
+          class="filter-chip"
+          [class.active]="statusFilter() === opt.value"
+          (click)="setStatusFilter(opt.value)"
+        >
+          {{ opt.label }}
+        </button>
+      }
+    </div>
+
+    <button
+      type="button"
+      class="filter-chip mec-toggle"
+      [class.active]="somenteMecanicos()"
+      (click)="toggleSomenteMecanicos()"
+    >
+      <i class="fa-solid fa-wrench" aria-hidden="true"></i>
+      Somente Mecânicos
+    </button>
+  </section>
+
+  @if (error(); as errorMsg) {
+    <div class="state-card">
+      <p>{{ errorMsg }}</p>
+      <button type="button" class="btn-cta" (click)="load()">Tentar novamente</button>
+    </div>
+  } @else {
+    <app-datatable
+      [data]="filtered()"
+      [columns]="columns"
+      [loading]="loading()"
+      [selectable]="canDelete()"
+      [exportable]="true"
+      searchPlaceholder="Buscar por nome, código, documento, atividade..."
+      emptyTitle="Nenhum prestador encontrado"
+      emptyDescription="Não encontramos prestadores correspondentes aos filtros aplicados."
+      (rowClick)="openDetails($event)"
+    />
+  }
+
+  <ng-template #nomeTpl let-p>
+    <div class="nome-cell">
+      <span class="avatar">{{ initials(p) }}</span>
+      <div>
+        <div class="name-line">
+          <a class="name name-link" [routerLink]="['/prestadores', p.id]">{{ p.nome }}</a>
+          @if (p.isMecanico) {
+            <span class="mec-badge" title="Especialização em Mecânica">
+              <i class="fa-solid fa-wrench" aria-hidden="true"></i>
+              Mecânico
+            </span>
+          }
+        </div>
+        <p class="sub">
+          {{ p.atividadePrincipal || (p.mecanico?.nivel ? 'Nível ' + p.mecanico.nivel : 'Prestador de serviços') }}
+        </p>
+      </div>
+    </div>
+  </ng-template>
+
+  <ng-template #vinculoTpl let-p>
+    <span class="vinculo-pill" [class.terceirizado]="(p.tipoVinculo ?? '').toUpperCase() === 'TERCEIRIZADO'">
+      {{ p.tipoVinculo || '—' }}
+    </span>
+  </ng-template>
+
+  <ng-template #statusTpl let-p>
+    <span class="status-pill" [class]="statusClass(p.status)">
+      {{ p.status ?? '—' }}
+    </span>
+  </ng-template>
+
+  <ng-template #valorHoraTpl let-p>
+    {{ p.valorHora !== null && p.valorHora !== undefined ? 'R$ ' + (+p.valorHora).toFixed(2) : '—' }}
+  </ng-template>
+
+  <ng-template #acoesTpl let-p>
+    <div class="action-cell">
+      <a
+        class="icon-btn view-btn"
+        [routerLink]="['/prestadores', p.id]"
+        (click)="$event.stopPropagation()"
+        title="Visualizar"
+      >
+        <i class="fa-solid fa-eye" aria-hidden="true"></i>
+      </a>
+      @if (canDelete()) {
+        <button
+          type="button"
+          class="icon-btn delete-btn"
+          (click)="abrirModal(p.id); $event.stopPropagation()"
+          title="Excluir"
+        >
+          <i class="fa-solid fa-trash" aria-hidden="true"></i>
+        </button>
+      }
+    </div>
+  </ng-template>
+
+  <app-confirm-modal
+    [isOpen]="mostrarModal()"
+    message="Deseja realmente apagar este prestador?"
+    (confirm)="executarExclusao()"
+    (cancel)="fecharModal()"
+  />
+</section>

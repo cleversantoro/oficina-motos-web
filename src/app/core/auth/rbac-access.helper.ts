@@ -3,6 +3,7 @@ export type BusinessModule =
   | 'veiculos'
   | 'fornecedores'
   | 'mecanicos'
+  | 'prestadores'
   | 'estoque'
   | 'ordens'
   | 'financeiro';
@@ -25,6 +26,10 @@ const PERMISSION_ROLE_MATRIX: Record<BusinessModule, Record<PermissionAction, st
     criar: ['Administrador', 'Gerente'],
   },
   mecanicos: {
+    visualizar: ['Administrador', 'Gerente', 'Recepcionista', 'Financeiro', 'Mecânico', 'Consulta'],
+    criar: ['Administrador', 'Gerente'],
+  },
+  prestadores: {
     visualizar: ['Administrador', 'Gerente', 'Recepcionista', 'Financeiro', 'Mecânico', 'Consulta'],
     criar: ['Administrador', 'Gerente'],
   },
@@ -69,6 +74,12 @@ const ROLE_MATRIX: Record<BusinessModule, Record<BusinessAction, string[]>> = {
     delete: ['Administrador', 'Gerente'],
     approve: ['Administrador', 'Gerente'],
   },
+  prestadores: {
+    create: ['Administrador', 'Gerente'],
+    edit: ['Administrador', 'Gerente'],
+    delete: ['Administrador', 'Gerente'],
+    approve: ['Administrador', 'Gerente'],
+  },
   estoque: {
     create: ['Administrador', 'Gerente', 'Mecânico'],
     edit: ['Administrador', 'Gerente', 'Mecânico'],
@@ -94,6 +105,7 @@ const MODULE_PERMISSION_ALIASES: Record<BusinessModule, string[]> = {
   veiculos: ['veiculos', 'motos'],
   fornecedores: ['fornecedores'],
   mecanicos: ['mecanicos'],
+  prestadores: ['prestadores', 'mecanicos'],
   estoque: ['estoque'],
   ordens: ['ordens', 'ordens de servico', 'ordem de servico'],
   financeiro: ['financeiro'],

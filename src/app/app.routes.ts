@@ -115,26 +115,29 @@ export const routes: Routes = [
           ),
       },
       {
-        path: 'mecanicos',
+        path: 'prestadores',
         loadComponent: () =>
-          import('./features/mecanicos/pages/mecanico-lista/mecanico-lista').then(
-            (m) => m.MecanicoLista,
+          import('./features/prestadores/pages/prestador-lista/prestador-lista').then(
+            (m) => m.PrestadorListaComponent,
           ),
       },
       {
-        path: 'mecanicos/novo',
+        path: 'prestadores/novo',
         loadComponent: () =>
-          import('./features/mecanicos/pages/mecanico-cadastro/mecanico-cadastro').then(
-            (m) => m.MecanicoCadastroComponent,
+          import('./features/prestadores/pages/prestador-cadastro/prestador-cadastro').then(
+            (m) => m.PrestadorCadastroComponent,
           ),
       },
       {
-        path: 'mecanicos/:id',
+        path: 'prestadores/:id',
         loadComponent: () =>
-          import('./features/mecanicos/pages/mecanico-detalhe/mecanico-detalhe').then(
-            (m) => m.MecanicoDetalheComponent,
+          import('./features/prestadores/pages/prestador-detalhe/prestador-detalhe').then(
+            (m) => m.PrestadorDetalheComponent,
           ),
       },
+      { path: 'mecanicos', redirectTo: 'prestadores', pathMatch: 'full' },
+      { path: 'mecanicos/novo', redirectTo: 'prestadores/novo', pathMatch: 'full' },
+      { path: 'mecanicos/:id', redirectTo: 'prestadores/:id', pathMatch: 'full' },
       {
         path: 'ordens',
         canActivate: [ordensPermissionGuard],

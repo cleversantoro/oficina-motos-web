@@ -1,0 +1,305 @@
+<form [formGroup]="form" (ngSubmit)="salvar()" novalidate class="cadastro-prestador-container">
+  <section class="cadastro-shell">
+    <!-- Cabeçalho -->
+    <header class="content-head">
+      <div>
+        <a class="back-link" routerLink="/prestadores">
+          <i class="fa-solid fa-arrow-left"></i> Voltar para a lista
+        </a>
+        <h1 class="page-title">Cadastrar Prestador</h1>
+        <p class="muted">Vincule uma pessoa, informe os dados contratuais, atividades e especialização de mecânico.</p>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn-cancel" routerLink="/prestadores">
+          Cancelar
+        </button>
+        <button type="submit" class="btn-submit" [disabled]="submitting()">
+          @if (submitting()) {
+            <span class="btn-spinner"></span>
+            Salvando...
+          } @else {
+            <i class="fa-solid fa-check"></i>
+            Salvar Prestador
+          }
+        </button>
+      </div>
+    </header>
+
+    <!-- Card 1: Pessoa vinculada -->
+    <section class="card">
+      <div class="card-head">
+        <div class="card-title">
+          <i class="fa-solid fa-user card-icon"></i>
+          <div>
+            <h2>Pessoa Vinculada</h2>
+            <p class="card-subtitle">Selecione uma pessoa já cadastrada ou cadastre uma nova</p>
+          </div>
+        </div>
+        <div class="mode-switch">
+          <button
+            type="button"
+            class="mode-btn"
+            [class.active]="modoPessoa() === 'existente'"
+            (click)="setModoPessoa('existente')"
+          >
+            Existente
+          </button>
+          <button
+            type="button"
+            class="mode-btn"
+            [class.active]="modoPessoa() === 'nova'"
+            (click)="setModoPessoa('nova')"
+          >
+            Nova Pessoa
+          </button>
+        </div>
+      </div>
+
+      @if (modoPessoa() === 'existente') {
+        <div class="grid">
+          <label class="field full-width">
+            <span class="field-label">Pessoa <em>*</em></span>
+            <select class="form-control" formControlName="pessoaId">
+              <option [ngValue]="null">Selecione uma pessoa...</option>
+              @for (p of pessoas(); track p.id) {
+                <option [ngValue]="p.id">
+                  {{ p.nomeExibicao || p.nome }} — {{ p.tipoPessoa }} {{ p.documento }}
+                </option>
+              }
+            </select>
+          </label>
+        </div>
+      } @else {
+        <div class="grid">
+          <label class="field">
+            <span class="field-label">Tipo <em>*</em></span>
+            <select class="form-control" formControlName="tipoPessoa">
+              <option value="PF">Pessoa Física (PF)</option>
+              <option value="PJ">Pessoa Jurídica (PJ)</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span class="field-label">Nome <em>*</em></span>
+            <input type="text" class="form-control" formControlName="pessoaNome" placeholder="Nome completo" />
+          </label>
+
+          <label class="field">
+            <span class="field-label">Nome de Exibição</span>
+            <input type="text" class="form-control" formControlName="pessoaNomeExibicao" placeholder="Como será exibido" />
+          </label>
+
+          <label class="field">
+            <span class="field-label">CPF / CNPJ <em>*</em></span>
+            <input type="text" class="form-control" formControlName="pessoaDocumento" placeholder="Somente números ou formatado" />
+          </label>
+
+          @if (form.controls.tipoPessoa.value === 'PJ') {
+            <label class="field">
+              <span class="field-label">Razão Social</span>
+              <input type="text" class="form-control" formControlName="pessoaRazaoSocial" placeholder="Razão social da empresa" />
+            </label>
+          }
+
+          <label class="field">
+            <span class="field-label">E-mail principal</span>
+            <input type="email" class="form-control" formControlName="pessoaEmail" placeholder="email@exemplo.com" />
+          </label>
+
+          <label class="field">
+            <span class="field-label">Telefone / Celular</span>
+            <input type="text" class="form-control" formControlName="pessoaTelefone" placeholder="(11) 99999-9999" />
+          </label>
+        </div>
+      }
+    </section>
+
+    <!-- Card 2: Dados do Prestador -->
+    <section class="card">
+      <div class="card-head">
+        <div class="card-title">
+          <i class="fa-solid fa-briefcase card-icon"></i>
+          <div>
+            <h2>Dados do Prestador</h2>
+            <p class="card-subtitle">Código, vínculo contratual, vigência e valor/hora</p>
+          </div>
+        </div>
+        <span class="badge-tag">Obrigatório</span>
+      </div>
+
+      <div class="grid">
+        <label class="field" [class.invalid]="hasError('codigo')">
+          <span class="field-label">Código <em>*</em></span>
+          <input type="text" class="form-control" formControlName="codigo" placeholder="Ex: PREST-001" maxlength="40" />
+        </label>
+
+        <label class="field">
+          <span class="field-label">Tipo de Vínculo <em>*</em></span>
+          <select class="form-control" formControlName="tipoVinculo">
+            @for (v of vinculoOptions; track v) {
+              <option [value]="v">{{ v }}</option>
+            }
+          </select>
+        </label>
+
+        <label class="field">
+          <span class="field-label">Status <em>*</em></span>
+          <select class="form-control" formControlName="status">
+            @for (st of statusOptions; track st) {
+              <option [value]="st">{{ st }}</option>
+            }
+          </select>
+        </label>
+
+        <label class="field">
+          <span class="field-label">Valor/Hora (R$)</span>
+          <input type="number" step="0.01" min="0" class="form-control" formControlName="valorHora" placeholder="0.00" />
+        </label>
+
+        <label class="field">
+          <span class="field-label">Data de Início</span>
+          <input type="date" class="form-control" formControlName="dataInicio" />
+        </label>
+
+        <label class="field">
+          <span class="field-label">Data de Fim</span>
+          <input type="date" class="form-control" formControlName="dataFim" />
+        </label>
+      </div>
+    </section>
+
+    <!-- Card 3: Especialização de Mecânico -->
+    <section class="card">
+      <div class="card-head">
+        <div class="card-title">
+          <i class="fa-solid fa-wrench card-icon"></i>
+          <div>
+            <h2>Especialização de Mecânico</h2>
+            <p class="card-subtitle">Ative caso este prestador atue como mecânico da oficina</p>
+          </div>
+        </div>
+        <label class="toggle-label">
+          <input type="checkbox" formControlName="mecanicamenteEspecializado" />
+          <span>É mecânico especializado</span>
+        </label>
+      </div>
+
+      @if (form.controls.mecanicamenteEspecializado.value) {
+        <div class="grid">
+          <label class="field">
+            <span class="field-label">Matrícula</span>
+            <input type="text" class="form-control" formControlName="matricula" placeholder="Ex: MEC-001" maxlength="40" />
+          </label>
+
+          <label class="field">
+            <span class="field-label">Nível</span>
+            <select class="form-control" formControlName="nivelMecanico">
+              @for (nv of niveis; track nv) {
+                <option [value]="nv">{{ nv }}</option>
+              }
+            </select>
+          </label>
+
+          <label class="field">
+            <span class="field-label">Data de Admissão</span>
+            <input type="date" class="form-control" formControlName="dataAdmissao" />
+          </label>
+        </div>
+      }
+    </section>
+
+    <!-- Card 4: Atividades Profissionais -->
+    <section class="card">
+      <div class="card-head">
+        <div class="card-title">
+          <i class="fa-solid fa-gear card-icon"></i>
+          <div>
+            <h2>Atividades Profissionais</h2>
+            <p class="card-subtitle">Selecione as atividades exercidas e defina a principal</p>
+          </div>
+        </div>
+      </div>
+
+      @if (atividades().length === 0) {
+        <p class="empty-state-text">Nenhuma atividade profissional cadastrada.</p>
+      } @else {
+        <div class="especialidades-grid">
+          @for (ativ of atividades(); track ativ.id) {
+            <div
+              class="especialidade-chip"
+              tabindex="0"
+              [class.selected]="isAtividadeSelected(ativ.id)"
+              [class.principal]="isAtividadePrincipal(ativ.id)"
+              (click)="toggleAtividade(ativ.id)"
+              (keydown.enter)="toggleAtividade(ativ.id)"
+            >
+              <div class="chip-main">
+                <input
+                  type="checkbox"
+                  [checked]="isAtividadeSelected(ativ.id)"
+                  (click)="$event.stopPropagation()"
+                  (change)="toggleAtividade(ativ.id)"
+                />
+                <span class="chip-name">{{ ativ.nome }}</span>
+              </div>
+
+              @if (isAtividadeSelected(ativ.id)) {
+                <div class="chip-actions">
+                  @if (isAtividadePrincipal(ativ.id)) {
+                    <span class="badge-principal">
+                      <i class="fa-solid fa-star"></i> Principal
+                    </span>
+                  } @else {
+                    <button
+                      type="button"
+                      class="btn-make-principal"
+                      (click)="setPrincipal(ativ.id, $event)"
+                    >
+                      <i class="fa-solid fa-star"></i> Principal
+                    </button>
+                  }
+                </div>
+              }
+            </div>
+          }
+        </div>
+      }
+    </section>
+
+    <!-- Card 5: Observações -->
+    <section class="card">
+      <div class="card-head">
+        <div class="card-title">
+          <i class="fa-solid fa-file-pen card-icon"></i>
+          <div>
+            <h2>Observações Gerais</h2>
+            <p class="card-subtitle">Notas complementares sobre o prestador</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="field full-width">
+        <textarea
+          class="form-control"
+          formControlName="observacoes"
+          rows="3"
+          placeholder="Adicione observações sobre o prestador..."
+          maxlength="500"
+        ></textarea>
+      </div>
+    </section>
+
+    <footer class="form-footer">
+      <button type="button" class="btn-cancel" routerLink="/prestadores">Cancelar</button>
+      <button type="submit" class="btn-submit" [disabled]="submitting()">
+        @if (submitting()) {
+          <span class="btn-spinner"></span>
+          Salvando...
+        } @else {
+          <i class="fa-solid fa-check"></i>
+          Salvar Prestador
+        }
+      </button>
+    </footer>
+  </section>
+</form>

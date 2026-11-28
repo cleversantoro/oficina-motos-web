@@ -1,0 +1,355 @@
+<section class="prest-detalhe-page">
+  <header class="page-header">
+    <a class="back-link" routerLink="/prestadores">
+      ← Voltar para Prestadores
+    </a>
+    @if (prestador(); as p) {
+      <div class="header-meta">
+        <h1 class="page-title">{{ p.nome }}</h1>
+        @if (p.codigo) {
+          <span class="code-pill">#{{ p.codigo }}</span>
+        }
+        @if (p.isMecanico) {
+          <span class="mec-pill">
+            <i class="fa-solid fa-wrench" aria-hidden="true"></i>
+            Mecânico
+          </span>
+        }
+      </div>
+    }
+  </header>
+
+  @if (loading()) {
+    <div class="state-card">
+      <div class="spinner"></div>
+      <p>Carregando dados do prestador...</p>
+    </div>
+  }
+
+  @if (!loading() && error()) {
+    <div class="state-card error-card">
+      <p class="error-msg">{{ error() }}</p>
+      <button class="btn-back" type="button" (click)="voltar()">
+        ← Voltar para Prestadores
+      </button>
+    </div>
+  }
+
+  @if (!loading() && !error() && prestador(); as p) {
+    <div class="page-card">
+      <div class="detalhe-root page-mode">
+        <!-- Coluna esquerda: perfil -->
+        <aside class="profile-col">
+          <div class="avatar-wrap">
+            <div class="avatar-initials">{{ initials(p) }}</div>
+            <div class="status-dot" [class.inactive]="!isAtivo(p)"></div>
+          </div>
+
+          <h2 class="prest-name">{{ p.nome }}</h2>
+          <span class="prest-role">
+            {{ p.atividadePrincipal || 'Prestador de Serviços' }}
+          </span>
+
+          <div class="badges-row">
+            <span class="status-badge" [class.active]="isAtivo(p)">{{ p.status }}</span>
+            <span class="vinculo-badge">{{ p.tipoVinculo }}</span>
+          </div>
+
+          <div class="kpi-row">
+            <div class="kpi">
+              <strong>R$ {{ (+(p.valorHora ?? 0)).toFixed(2) }}</strong>
+              <span>Valor/Hora</span>
+            </div>
+            <div class="kpi">
+              <strong>{{ p.atividades.length }}</strong>
+              <span>Atividades</span>
+            </div>
+          </div>
+
+          <div class="profile-info">
+            @if (p.telefonePrincipal) {
+              <p class="info-row"><i class="fa-solid fa-phone"></i> {{ p.telefonePrincipal }}</p>
+            }
+            @if (p.emailPrincipal) {
+              <p class="info-row"><i class="fa-solid fa-envelope"></i> {{ p.emailPrincipal }}</p>
+            }
+            @if (primaryCity(p) !== '-') {
+              <p class="info-row"><i class="fa-solid fa-location-dot"></i> {{ primaryCity(p) }}</p>
+            }
+            @if (p.dataInicio) {
+              <p class="info-row"><i class="fa-solid fa-calendar"></i> Início: {{ formatDate(p.dataInicio) }}</p>
+            }
+            @if (p.documento) {
+              <p class="info-row"><i class="fa-solid fa-id-card"></i> {{ p.tipoPessoa }}: {{ p.documento }}</p>
+            }
+            @if (p.codigo) {
+              <p class="info-row"><i class="fa-solid fa-hashtag"></i> Cód: {{ p.codigo }}</p>
+            }
+          </div>
+
+          <button class="close-btn" type="button" (click)="voltar()">
+            <i class="fa-solid fa-arrow-left"></i>
+            Voltar
+          </button>
+        </aside>
+
+        <!-- Coluna direita: abas de detalhes -->
+        <main class="details-col">
+          <p-tabs value="0">
+            <p-tablist>
+              <p-tab value="0">Atividades</p-tab>
+              <p-tab value="1">Mecânico</p-tab>
+              <p-tab value="2">Disponibilidade</p-tab>
+              <p-tab value="3">Certificações</p-tab>
+              <p-tab value="4">Experiências</p-tab>
+              <p-tab value="5">Documentos</p-tab>
+              <p-tab value="6">Endereços</p-tab>
+              <p-tab value="7">Contatos</p-tab>
+            </p-tablist>
+
+            <p-tabpanels>
+              <!-- Atividades Profissionais -->
+              <p-tabpanel value="0">
+                <div class="tab-section">
+                  <h3 class="section-title">Atividades Profissionais</h3>
+                  @if (!p.atividades.length) {
+                    <p class="empty-msg">Nenhuma atividade vinculada.</p>
+                  } @else {
+                    <div class="skills-wrap">
+                      @for (ativ of p.atividades; track ativ.atividadeProfissionalId) {
+                        <div class="skill-chip" [class.principal]="ativ.principal">
+                          <span class="chip-nivel">{{ ativ.atividadeNome || 'Atividade #' + ativ.atividadeProfissionalId }}</span>
+                          @if (ativ.nivel) {
+                            <span class="chip-id">· {{ ativ.nivel }}</span>
+                          }
+                          @if (ativ.principal) {
+                            <span class="chip-badge">Principal</span>
+                          }
+                        </div>
+                      }
+                    </div>
+                  }
+
+                  @if (p.observacoes) {
+                    <div class="obs-box">
+                      <strong>Observações</strong>
+                      <p>{{ p.observacoes }}</p>
+                    </div>
+                  }
+                </div>
+              </p-tabpanel>
+
+              <!-- Especialização Mecânico -->
+              <p-tabpanel value="1">
+                <div class="tab-section">
+                  <h3 class="section-title">Especialização de Mecânico</h3>
+                  @if (!p.mecanico) {
+                    <p class="empty-msg">Este prestador não possui especialização de mecânico vinculada.</p>
+                  } @else {
+                    <div class="mec-card">
+                      <div class="mec-grid">
+                        <div class="mec-field">
+                          <span>Matrícula</span>
+                          <strong>{{ p.mecanico.matricula || '—' }}</strong>
+                        </div>
+                        <div class="mec-field">
+                          <span>Nível</span>
+                          <strong>{{ p.mecanico.nivel || '—' }}</strong>
+                        </div>
+                        <div class="mec-field">
+                          <span>Data de Admissão</span>
+                          <strong>{{ formatDate(p.mecanico.dataAdmissao) }}</strong>
+                        </div>
+                      </div>
+                      @if (p.mecanico.observacoes) {
+                        <div class="obs-box">
+                          <strong>Observações técnicas</strong>
+                          <p>{{ p.mecanico.observacoes }}</p>
+                        </div>
+                      }
+                    </div>
+                  }
+                </div>
+              </p-tabpanel>
+
+              <!-- Disponibilidade -->
+              <p-tabpanel value="2">
+                <div class="tab-section">
+                  <h3 class="section-title">Disponibilidade Semanal</h3>
+                  @if (!p.disponibilidades.length) {
+                    <p class="empty-msg">Nenhuma disponibilidade cadastrada.</p>
+                  } @else {
+                    <div class="schedule-grid">
+                      @for (d of p.disponibilidades; track d.id) {
+                        <div class="day-card">
+                          <p class="day-label">{{ diaSemanaLabel(d.diaSemana) }}</p>
+                          <div class="time-slot">
+                            <i class="fa-solid fa-clock"></i>
+                            {{ d.horaInicio }} – {{ d.horaFim }}
+                          </div>
+                        </div>
+                      }
+                    </div>
+                  }
+                </div>
+              </p-tabpanel>
+
+              <!-- Certificações -->
+              <p-tabpanel value="3">
+                <div class="tab-section">
+                  <h3 class="section-title">Certificações & Cursos</h3>
+                  @if (!p.certificacoes.length) {
+                    <p class="empty-msg">Nenhuma certificação cadastrada.</p>
+                  } @else {
+                    <div class="list-items">
+                      @for (cert of p.certificacoes; track cert.id) {
+                        <div class="list-item">
+                          <div class="list-icon">🎓</div>
+                          <div class="list-body">
+                            <strong>{{ cert.titulo }}</strong>
+                            @if (cert.instituicao) {
+                              <p class="meta">{{ cert.instituicao }}</p>
+                            }
+                            <p class="meta">
+                              Emissão: {{ formatDate(cert.dataEmissao) }}
+                              @if (cert.dataValidade) {
+                                · Validade: {{ formatDate(cert.dataValidade) }}
+                              }
+                            </p>
+                            @if (cert.codigoCertificacao) {
+                              <span class="code-badge">{{ cert.codigoCertificacao }}</span>
+                            }
+                          </div>
+                        </div>
+                      }
+                    </div>
+                  }
+                </div>
+              </p-tabpanel>
+
+              <!-- Experiências -->
+              <p-tabpanel value="4">
+                <div class="tab-section">
+                  <h3 class="section-title">Experiência Profissional</h3>
+                  @if (!p.experiencias.length) {
+                    <p class="empty-msg">Nenhuma experiência cadastrada.</p>
+                  } @else {
+                    <div class="list-items">
+                      @for (exp of p.experiencias; track exp.id) {
+                        <div class="list-item">
+                          <div class="list-icon">💼</div>
+                          <div class="list-body">
+                            <strong>{{ exp.cargo || exp.empresa }}</strong>
+                            <p class="meta company">{{ exp.empresa }}</p>
+                            <p class="meta">
+                              {{ formatDate(exp.dataInicio) }} – {{ exp.atual ? 'Atual' : formatDate(exp.dataFim) }}
+                            </p>
+                            @if (exp.descricao) {
+                              <p class="meta atividades">{{ exp.descricao }}</p>
+                            }
+                          </div>
+                        </div>
+                      }
+                    </div>
+                  }
+                </div>
+              </p-tabpanel>
+
+              <!-- Documentos (de Pessoa) -->
+              <p-tabpanel value="5">
+                <div class="tab-section">
+                  <h3 class="section-title">Documentos</h3>
+                  @if (!p.pessoa?.documentos?.length) {
+                    <p class="empty-msg">Nenhum documento cadastrado.</p>
+                  } @else {
+                    <div class="list-items">
+                      @for (doc of p.pessoa!.documentos; track doc.id) {
+                        <div class="list-item">
+                          <div class="list-icon">📄</div>
+                          <div class="list-body">
+                            <strong>{{ doc.tipo }}</strong>
+                            <p class="meta">Nº {{ doc.numero }}</p>
+                            @if (doc.orgaoExpedidor) {
+                              <p class="meta">{{ doc.orgaoExpedidor }}</p>
+                            }
+                            <p class="meta">
+                              Emissão: {{ formatDate(doc.dataEmissao) }}
+                              @if (doc.dataValidade) {
+                                · Validade: {{ formatDate(doc.dataValidade) }}
+                              }
+                            </p>
+                          </div>
+                        </div>
+                      }
+                    </div>
+                  }
+                </div>
+              </p-tabpanel>
+
+              <!-- Endereços (de Pessoa) -->
+              <p-tabpanel value="6">
+                <div class="tab-section">
+                  <h3 class="section-title">Endereços</h3>
+                  @if (!p.pessoa?.enderecos?.length) {
+                    <p class="empty-msg">Nenhum endereço cadastrado.</p>
+                  } @else {
+                    <div class="list-items">
+                      @for (end of p.pessoa!.enderecos; track end.id) {
+                        <div class="list-item">
+                          <div class="list-icon">📍</div>
+                          <div class="list-body">
+                            <strong>
+                              {{ end.tipo }}
+                              @if (end.principal) { <span class="principal-badge">Principal</span> }
+                            </strong>
+                            <p class="meta">{{ end.logradouro }}, {{ end.numero }}{{ end.complemento ? ' - ' + end.complemento : '' }}</p>
+                            <p class="meta">{{ end.bairro }} · {{ end.cidade }}/{{ end.estado }}{{ end.cep ? ' · CEP ' + end.cep : '' }}</p>
+                          </div>
+                        </div>
+                      }
+                    </div>
+                  }
+                </div>
+              </p-tabpanel>
+
+              <!-- Contatos (de Pessoa) -->
+              <p-tabpanel value="7">
+                <div class="tab-section">
+                  <h3 class="section-title">Contatos</h3>
+                  @if (!p.pessoa?.contatos?.length) {
+                    <p class="empty-msg">Nenhum contato cadastrado.</p>
+                  } @else {
+                    <div class="list-items">
+                      @for (ct of p.pessoa!.contatos; track ct.id) {
+                        <div class="list-item">
+                          <div class="list-icon">
+                            @switch (ct.tipo.toLowerCase()) {
+                              @case ('celular') { 📱 }
+                              @case ('telefone') { 📞 }
+                              @case ('email') { 📧 }
+                              @default { 💬 }
+                            }
+                          </div>
+                          <div class="list-body">
+                            <strong>{{ ct.valor }}</strong>
+                            <p class="meta">
+                              {{ ct.tipo }}
+                              @if (ct.principal) { · <span class="principal-badge">Principal</span> }
+                            </p>
+                            @if (ct.observacao) {
+                              <p class="meta">{{ ct.observacao }}</p>
+                            }
+                          </div>
+                        </div>
+                      }
+                    </div>
+                  }
+                </div>
+              </p-tabpanel>
+            </p-tabpanels>
+          </p-tabs>
+        </main>
+      </div>
+    </div>
+  }
+</section>
