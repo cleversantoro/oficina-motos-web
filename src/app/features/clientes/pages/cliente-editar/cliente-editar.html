@@ -406,7 +406,7 @@
         <h2>Arquivos</h2>
         <div class="pill">Upload</div>
       </div>
-      <app-file-upload [clienteId]="clienteId"></app-file-upload>
+      <app-file-upload [pessoaId]="cliente?.pessoaId ?? cliente?.pessoa?.id"></app-file-upload>
     </section>
     }
 

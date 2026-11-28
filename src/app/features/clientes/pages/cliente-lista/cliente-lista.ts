@@ -145,6 +145,21 @@ export class ClienteLista implements OnInit {
       ).length,
   );
 
+  private normalizeStatusLabel(status: unknown, statusDescricao?: string | null): string {
+    const num = Number(status);
+    if (!Number.isNaN(num) && status !== null && status !== undefined && status !== '') {
+      switch (num) {
+        case 0: return 'Inativo';
+        case 1: return 'Ativo';
+        case 2: return 'Suspenso';
+        case 3: return 'Bloqueado';
+      }
+    }
+    const raw = (statusDescricao ?? String(status ?? '')).trim();
+    const cleaned = raw.replace(/^Cliente\s+/i, '');
+    return cleaned || 'Ativo';
+  }
+
   fetchClientes(): void {
     this.loading.set(true);
     this.clientesService
@@ -154,14 +169,24 @@ export class ClienteLista implements OnInit {
         next: (resp: any) => {
           const items = Array.isArray(resp) ? resp : (resp?.items ?? resp?.data ?? []);
           this.clientes.set(
-            items.map((item: any) => ({
-              ...item,
-              tipo: Number(item.tipo) === ClienteTipo.PessoaJuridica
-                ? ClienteTipo.PessoaJuridica
-                : ClienteTipo.PessoaFisica,
-              tipoDescricao: getClienteTipoLabel(item.tipo, item.tipoDescricao),
-              statusDescricao: item.statusDescricao || 'Ativo',
-            })),
+            items.map((item: any) => {
+              const isPj =
+                isClientePessoaJuridica(item.tipo) ||
+                String(item.tipo ?? item.pessoa?.tipoPessoa ?? '').toUpperCase() === 'PJ' ||
+                (item.tipoDescricao ?? '').toLowerCase().includes('jur');
+              const tipo = isPj ? ClienteTipo.PessoaJuridica : ClienteTipo.PessoaFisica;
+              return {
+                ...item,
+                nome: item.nome || item.pessoa?.nome || '',
+                nomeExibicao: item.nomeExibicao || item.pessoa?.nomeExibicao || item.nome || '',
+                documento: item.documento || item.pessoa?.documento || '',
+                email: item.email ?? null,
+                telefone: item.telefone ?? null,
+                tipo,
+                tipoDescricao: getClienteTipoLabel(tipo, item.tipoDescricao),
+                statusDescricao: this.normalizeStatusLabel(item.status, item.statusDescricao),
+              };
+            }),
           );
           this.loading.set(false);
         },

@@ -289,6 +289,27 @@ export class ClienteCadastro implements OnInit {
     return ctrl as FormGroup;
   }
 
+  private mapContatoTipo(tipo: number | string): string {
+    if (typeof tipo === 'string' && Number.isNaN(Number(tipo))) return tipo.toUpperCase();
+    switch (Number(tipo)) {
+      case 1: return 'TELEFONE';
+      case 2: return 'CELULAR';
+      case 3: return 'EMAIL';
+      case 4: return 'WHATSAPP';
+      default: return 'OUTRO';
+    }
+  }
+
+  private mapEnderecoTipo(tipo: number | string): string {
+    if (typeof tipo === 'string' && Number.isNaN(Number(tipo))) return tipo.toUpperCase();
+    switch (Number(tipo)) {
+      case 1: return 'RESIDENCIAL';
+      case 2: return 'COMERCIAL';
+      case 3: return 'CORRESPONDENCIA';
+      default: return 'OUTRO';
+    }
+  }
+
   async onSave(): Promise<void> {
     this.form.markAllAsTouched();
     if (this.form.invalid) {
@@ -300,92 +321,130 @@ export class ClienteCadastro implements OnInit {
     this.saving = true;
     this.saveError = null;
 
-    const tipoCliente = this.isPessoaFisica
-      ? ClienteTipo.PessoaFisica
-      : ClienteTipo.PessoaJuridica;
-    const documentoPrincipal = this.isPessoaFisica ? v.cpf : v.cnpj;
+    const isPf = this.isPessoaFisica;
+    const documentoPrincipal = (isPf ? v.cpf : v.cnpj) ?? '';
 
-    this.clientesService
-      .create({
-        nome: v.nome,
-        nomeExibicao: v.nomeExibicao || v.nome,
-        tipo: tipoCliente,
-        documento: documentoPrincipal ?? '',
-        cpf: documentoPrincipal ?? '',
-        status: v.status ?? 1,
-        vip: Boolean(v.vip),
-        observacoes: v.observacoes || null,
-        origemId: v.origemId || null,
-        email: v.email ?? '',
-        telefone: v.telefone ?? '',
-      })
-      .subscribe({
-        next: (cliente: any) => {
-          const clienteId: number = cliente.id;
-          const sub$ = this.buildSubRequests(clienteId, v);
-          let pending = sub$.length;
+    const contatosPayload: any[] = [];
+    if (v.email?.trim()) {
+      contatosPayload.push({ tipo: 'EMAIL', valor: v.email.trim(), principal: true, observacao: null });
+    }
+    if (v.telefone?.trim()) {
+      contatosPayload.push({ tipo: 'CELULAR', valor: v.telefone.trim(), principal: true, observacao: null });
+    }
+    (v.contatos as any[]).forEach((c) => {
+      if (c?.valor?.trim()) {
+        contatosPayload.push({
+          tipo: this.mapContatoTipo(c.tipo),
+          valor: c.valor.trim(),
+          principal: Boolean(c.principal),
+          observacao: c.observacao || null,
+        });
+      }
+    });
 
-          if (pending === 0) {
-            this.onComplete(clienteId);
-            return;
+    const enderecosPayload = (v.enderecos as any[]).map((e) => ({
+      tipo: this.mapEnderecoTipo(e.tipo),
+      cep: e.cep || null,
+      logradouro: e.logradouro,
+      numero: e.numero,
+      bairro: e.bairro,
+      cidade: e.cidade,
+      estado: e.estado,
+      complemento: e.complemento || null,
+      pais: e.pais || 'Brasil',
+      principal: Boolean(e.principal),
+    }));
+
+    const pessoaPayload = {
+      tipoPessoa: isPf ? 'PF' : 'PJ',
+      documento: documentoPrincipal.replace(/\D/g, ''),
+      nome: v.nome.trim(),
+      nomeExibicao: (v.nomeExibicao || v.nome).trim(),
+      ativo: Number(v.status ?? 1) === 1,
+      observacoes: v.observacoes || null,
+      pessoaFisica: isPf
+        ? {
+            rg: v.rg || null,
+            dataNascimento: v.dataNascimento || null,
+            genero: v.genero || null,
+            estadoCivil: v.estadoCivil || null,
+            profissao: v.profissao || null,
           }
+        : null,
+      pessoaJuridica: !isPf
+        ? {
+            razaoSocial: (v.razaoSocial || v.nome).trim(),
+            nomeFantasia: v.nomeFantasia || v.nomeExibicao || v.nome || null,
+            inscricaoEstadual: v.inscricaoEstadual || null,
+            inscricaoMunicipal: v.inscricaoMunicipal || null,
+            responsavel: v.responsavel || null,
+          }
+        : null,
+      contatos: contatosPayload,
+      enderecos: enderecosPayload,
+      documentos: [],
+      anexos: [],
+    };
 
-          let failed = false;
-          sub$.forEach((obs) =>
-            obs.subscribe({
-              next: () => {
-                pending--;
-                if (pending === 0 && !failed) this.onComplete(clienteId);
-              },
-              error: (err: any) => {
-                if (!failed) {
-                  failed = true;
-                  this.saving = false;
-                  this.saveError = err?.error?.message ?? 'Erro ao salvar dados adicionais.';
-                }
-              },
-            }),
-          );
-        },
-        error: (err: any) => {
-          this.saving = false;
-          this.saveError = err?.error?.message ?? 'Erro ao criar cliente.';
-        },
-      });
+    this.clientesService.createPessoa(pessoaPayload).subscribe({
+      next: (pessoa: any) => {
+        this.clientesService
+          .create({
+            pessoaId: pessoa.id,
+            codigo: pessoa.codigo ?? pessoa.id,
+            status: Number(v.status ?? 1),
+            vip: Boolean(v.vip),
+            origemId: v.origemId ? Number(v.origemId) : null,
+            observacoes: v.observacoes || null,
+          })
+          .subscribe({
+            next: (cliente: any) => {
+              const clienteId: number = cliente.id;
+              const sub$ = this.buildSubRequests(clienteId, v);
+              let pending = sub$.length;
+
+              if (pending === 0) {
+                this.onComplete(clienteId);
+                return;
+              }
+
+              let failed = false;
+              sub$.forEach((obs) =>
+                obs.subscribe({
+                  next: () => {
+                    pending--;
+                    if (pending === 0 && !failed) this.onComplete(clienteId);
+                  },
+                  error: (err: any) => {
+                    if (!failed) {
+                      failed = true;
+                      this.saving = false;
+                      this.saveError =
+                        err?.error?.detail ??
+                        err?.error?.message ??
+                        'Erro ao salvar dados adicionais.';
+                    }
+                  },
+                }),
+              );
+            },
+            error: (err: any) => {
+              this.saving = false;
+              this.saveError =
+                err?.error?.detail ?? err?.error?.message ?? 'Erro ao criar cliente.';
+            },
+          });
+      },
+      error: (err: any) => {
+        this.saving = false;
+        this.saveError =
+          err?.error?.detail ?? err?.error?.message ?? 'Erro ao criar dados da pessoa.';
+      },
+    });
   }
 
   private buildSubRequests(clienteId: number, v: any): any[] {
     const reqs: any[] = [];
-
-    // PF
-    if (this.isPessoaFisica && v.cpf) {
-      reqs.push(
-        this.clientesService.createPf({
-          clienteId,
-          cpf: v.cpf,
-          rg: v.rg || null,
-          dataNascimento: v.dataNascimento || null,
-          genero: v.genero || null,
-          estadoCivil: v.estadoCivil || null,
-          profissao: v.profissao || null,
-        }),
-      );
-    }
-
-    // PJ
-    if (!this.isPessoaFisica && v.cnpj) {
-      reqs.push(
-        this.clientesService.createPj({
-          clienteId,
-          cnpj: v.cnpj,
-          razaoSocial: v.razaoSocial,
-          nomeFantasia: v.nomeFantasia || null,
-          inscricaoEstadual: v.inscricaoEstadual || null,
-          inscricaoMunicipal: v.inscricaoMunicipal || null,
-          responsavel: v.responsavel || null,
-        }),
-      );
-    }
 
     // Financeiro
     if (v.limiteCredito || v.prazoPagamento) {
@@ -412,38 +471,6 @@ export class ClienteCadastro implements OnInit {
       );
     }
 
-    // Contatos
-    (v.contatos as any[]).forEach((c) =>
-      reqs.push(
-        this.clientesService.createContato({
-          clienteId,
-          tipo: c.tipo,
-          valor: c.valor,
-          principal: c.principal,
-          observacao: c.observacao || null,
-        }),
-      ),
-    );
-
-    // Endereços
-    (v.enderecos as any[]).forEach((e) =>
-      reqs.push(
-        this.clientesService.createEndereco({
-          clienteId,
-          tipo: e.tipo,
-          cep: e.cep,
-          logradouro: e.logradouro,
-          numero: e.numero,
-          bairro: e.bairro,
-          cidade: e.cidade,
-          estado: e.estado,
-          complemento: e.complemento || null,
-          pais: e.pais || 'Brasil',
-          principal: e.principal,
-        }),
-      ),
-    );
-
     // LGPD
     if (v.lgpdTermos) {
       reqs.push(
@@ -451,7 +478,7 @@ export class ClienteCadastro implements OnInit {
           clienteId,
           tipo: 1,
           aceito: true,
-          data: new Date().toISOString(),
+          dataConsentimento: new Date().toISOString(),
           canal: 'Web',
         }),
       );
@@ -460,9 +487,9 @@ export class ClienteCadastro implements OnInit {
       reqs.push(
         this.clientesService.createLgpd({
           clienteId,
-          tipo: 1,
+          tipo: 2,
           aceito: true,
-          data: new Date().toISOString(),
+          dataConsentimento: new Date().toISOString(),
           canal: 'Web',
         }),
       );

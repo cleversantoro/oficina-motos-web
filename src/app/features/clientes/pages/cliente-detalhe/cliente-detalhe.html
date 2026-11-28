@@ -231,10 +231,36 @@
                 <div class="section-card">
                   <h3 class="section-title">Pessoa Jurídica</h3>
                   <div class="field-grid">
-                    @for (entry of objEntries(cliente.pessoaJuridica); track entry[0]) {
+                    <div class="field">
+                      <span class="field-label">CNPJ</span>
+                      <span class="field-value">{{ fmt(cliente.pessoaJuridica.cnpj || cliente.documento) }}</span>
+                    </div>
+                    <div class="field">
+                      <span class="field-label">Razão Social</span>
+                      <span class="field-value">{{ fmt(cliente.pessoaJuridica.razaoSocial) }}</span>
+                    </div>
+                    <div class="field">
+                      <span class="field-label">Nome Fantasia</span>
+                      <span class="field-value">{{ fmt(cliente.pessoaJuridica.nomeFantasia) }}</span>
+                    </div>
+                    <div class="field">
+                      <span class="field-label">Inscrição Estadual</span>
+                      <span class="field-value">{{ fmt(cliente.pessoaJuridica.inscricaoEstadual) }}</span>
+                    </div>
+                    <div class="field">
+                      <span class="field-label">Inscrição Municipal</span>
+                      <span class="field-value">{{ fmt(cliente.pessoaJuridica.inscricaoMunicipal) }}</span>
+                    </div>
+                    <div class="field">
+                      <span class="field-label">Responsável</span>
+                      <span class="field-value">{{ fmt(cliente.pessoaJuridica.responsavel) }}</span>
+                    </div>
+                    @if (cliente.pessoaJuridica.website) {
                       <div class="field">
-                        <span class="field-label">{{ entry[0] }}</span>
-                        <span class="field-value">{{ fmt(entry[1]) }}</span>
+                        <span class="field-label">Website</span>
+                        <a [href]="cliente.pessoaJuridica.website" target="_blank" rel="noopener noreferrer" class="field-link">
+                          {{ cliente.pessoaJuridica.website }}
+                        </a>
                       </div>
                     }
                   </div>
@@ -324,11 +350,15 @@
                   <div class="field-grid">
                     <div class="field">
                       <span class="field-label">Limite de Crédito</span>
-                      <span class="field-value">{{ fmt(cliente.financeiro.limiteCredito) }}</span>
+                      <span class="field-value">
+                        {{ cliente.financeiro.limiteCredito !== null && cliente.financeiro.limiteCredito !== undefined ? ('R$ ' + (+cliente.financeiro.limiteCredito).toFixed(2)) : '—' }}
+                      </span>
                     </div>
                     <div class="field">
                       <span class="field-label">Prazo de Pagamento</span>
-                      <span class="field-value">{{ fmt(cliente.financeiro.prazoPagamento) }}</span>
+                      <span class="field-value">
+                        {{ cliente.financeiro.prazoPagamento !== null && cliente.financeiro.prazoPagamento !== undefined ? (cliente.financeiro.prazoPagamento + ' dias') : '—' }}
+                      </span>
                     </div>
                     <div class="field">
                       <span class="field-label">Bloqueado</span>
@@ -381,10 +411,16 @@
                         <span class="field-value">{{ d.dataValidade | date:'dd/MM/yyyy' }}</span>
                       </div>
                     }
-                    @if (d.orgaoEmissor) {
+                    @if (d.orgaoExpedidor || d.orgaoEmissor) {
                       <div class="field">
-                        <span class="field-label">Órgão Emissor</span>
-                        <span class="field-value">{{ fmt(d.orgaoEmissor) }}</span>
+                        <span class="field-label">Órgão Expedidor</span>
+                        <span class="field-value">{{ fmt(d.orgaoExpedidor || d.orgaoEmissor) }}</span>
+                      </div>
+                    }
+                    @if (d.observacoes) {
+                      <div class="field field-full">
+                        <span class="field-label">Observações</span>
+                        <span class="field-value">{{ fmt(d.observacoes) }}</span>
                       </div>
                     }
                   </div>

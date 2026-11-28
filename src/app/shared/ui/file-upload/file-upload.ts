@@ -1,13 +1,15 @@
 import { CommonModule } from '@angular/common';
 import { Component, Input, OnChanges, OnInit, SimpleChanges, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { environment } from '../../../../environments/environment';
 import { ClientesService } from '../../../core/services/clientes.service';
 import { Toast } from '../../services/toast';
 import { Confirmation } from '../../services/confirmation';
 
 interface Anexo {
   id: number;
-  clienteId: number;
+  pessoaId?: number;
+  clienteId?: number;
   nome: string;
   tipo: string;
   url: string;
@@ -22,7 +24,8 @@ interface Anexo {
   styleUrl: './file-upload.scss',
 })
 export class FileUpload implements OnInit, OnChanges {
-  @Input() clienteId!: number;
+  @Input() pessoaId?: number;
+  @Input() clienteId?: number;
   @Input() readonly = false;
 
   private clientesService = inject(ClientesService);
@@ -35,19 +38,32 @@ export class FileUpload implements OnInit, OnChanges {
   pendingFile: File | null = null;
   pendingObs = '';
 
+  private get targetPessoaId(): number | null {
+    const id = this.pessoaId ?? this.clienteId;
+    return id && id > 0 ? id : null;
+  }
+
   ngOnInit(): void {
-    if (this.clienteId) this.loadAnexos();
+    if (this.targetPessoaId) this.loadAnexos();
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes['clienteId'] && !changes['clienteId'].firstChange) {
-      this.loadAnexos();
+    if (
+      (changes['pessoaId'] && !changes['pessoaId'].firstChange) ||
+      (changes['clienteId'] && !changes['clienteId'].firstChange)
+    ) {
+      if (this.targetPessoaId) this.loadAnexos();
     }
   }
 
   loadAnexos(): void {
+    const pessoaId = this.targetPessoaId;
+    if (!pessoaId) {
+      this.anexos = [];
+      return;
+    }
     this.loading = true;
-    this.clientesService.getAnexos({ clienteId: this.clienteId }).subscribe({
+    this.clientesService.getAnexos({ pessoaId }).subscribe({
       next: (data: any) => {
         this.anexos = Array.isArray(data) ? data : (data?.items ?? data?.data ?? []);
         this.loading = false;
@@ -69,11 +85,12 @@ export class FileUpload implements OnInit, OnChanges {
   }
 
   onUpload(): void {
-    if (!this.pendingFile || !this.clienteId) return;
+    const pessoaId = this.targetPessoaId;
+    if (!this.pendingFile || !pessoaId) return;
     this.uploading = true;
 
     this.clientesService
-      .uploadAnexo(this.clienteId, this.pendingFile, this.pendingObs || undefined)
+      .uploadAnexo(pessoaId, this.pendingFile, this.pendingObs || undefined)
       .subscribe({
         next: () => {
           this.pendingFile = null;
@@ -108,7 +125,7 @@ export class FileUpload implements OnInit, OnChanges {
   getDownloadUrl(url: string): string {
     if (!url) return '#';
     if (url.startsWith('http')) return url;
-    const base = 'http://localhost:5000';
+    const base = environment.apiUrl;
     return `${base}${url.startsWith('/') ? '' : '/'}${url}`;
   }
 

@@ -197,10 +197,48 @@ export class ClienteEditar implements OnInit {
     });
   }
 
+  private toEnderecoTipoNum(tipo: unknown): number {
+    if (typeof tipo === 'number') return tipo;
+    const s = String(tipo ?? '').trim().toUpperCase();
+    if (s === 'COMERCIAL' || s === '2') return 2;
+    if (s === 'CORRESPONDENCIA' || s === 'COBRANCA' || s === '3') return 3;
+    if (s === 'OUTRO' || s === 'ENTREGA' || s === '4') return 4;
+    return 1;
+  }
+
+  private toEnderecoTipoStr(tipo: unknown): string {
+    switch (Number(tipo)) {
+      case 1: return 'RESIDENCIAL';
+      case 2: return 'COMERCIAL';
+      case 3: return 'CORRESPONDENCIA';
+      default: return 'OUTRO';
+    }
+  }
+
+  private toContatoTipoNum(tipo: unknown): number {
+    if (typeof tipo === 'number') return tipo;
+    const s = String(tipo ?? '').trim().toUpperCase();
+    if (s === 'CELULAR' || s === '2') return 2;
+    if (s === 'EMAIL' || s === '3') return 3;
+    if (s === 'WHATSAPP' || s === '4') return 4;
+    if (s === 'OUTRO' || s === '5') return 5;
+    return 1;
+  }
+
+  private toContatoTipoStr(tipo: unknown): string {
+    switch (Number(tipo)) {
+      case 1: return 'TELEFONE';
+      case 2: return 'CELULAR';
+      case 3: return 'EMAIL';
+      case 4: return 'WHATSAPP';
+      default: return 'OUTRO';
+    }
+  }
+
   private makeEnderecoGroup(e: any = {}): FormGroup {
     return this.fb.group({
       id: [e.id ?? null],
-      tipo: [e.tipo ?? 1, Validators.required],
+      tipo: [this.toEnderecoTipoNum(e.tipo), Validators.required],
       cep: [e.cep ?? '', [Validators.required, cepValidator()]],
       logradouro: [e.logradouro ?? '', Validators.required],
       numero: [e.numero ?? '', Validators.required],
@@ -216,7 +254,7 @@ export class ClienteEditar implements OnInit {
   private makeContatoGroup(c: any = {}): FormGroup {
     return this.fb.group({
       id: [c.id ?? null],
-      tipo: [c.tipo ?? 1, Validators.required],
+      tipo: [this.toContatoTipoNum(c.tipo), Validators.required],
       valor: [c.valor ?? '', Validators.required],
       principal: [c.principal ?? false],
       observacao: [c.observacao ?? ''],
@@ -410,34 +448,62 @@ export class ClienteEditar implements OnInit {
     this.saving = true;
     this.saveError = null;
 
-    const tipoCliente = this.isPessoaFisica
-      ? ClienteTipo.PessoaFisica
-      : ClienteTipo.PessoaJuridica;
+    const isPf = this.isPessoaFisica;
+    const pessoaId: number = this.cliente?.pessoaId ?? this.cliente?.pessoa?.id ?? 0;
     const documentoPrincipal =
-      (this.isPessoaFisica ? v.cpf : v.cnpj) || this.cliente?.documento || '';
+      ((isPf ? v.cpf : v.cnpj) || this.cliente?.documento || '').replace(/\D/g, '');
 
-    this.clientesService.update(this.clienteId, {
-      nome: v.nome,
-      nomeExibicao: v.nomeExibicao || v.nome,
+    const pessoaUpdate$ = this.clientesService.updatePessoa(pessoaId, {
+      tipoPessoa: isPf ? 'PF' : 'PJ',
       documento: documentoPrincipal,
-      tipo: tipoCliente,
-      email: v.email || '',
-      telefone: v.telefone || '',
-      status: v.status,
-      vip: v.vip || false,
+      nome: v.nome.trim(),
+      nomeExibicao: (v.nomeExibicao || v.nome).trim(),
+      ativo: Number(v.status ?? 1) === 1,
       observacoes: v.observacoes || null,
-      origemCadastroId: this.cliente?.origemCadastroId || 1,
-      origemId: v.origemId || null,
-    }).subscribe({
-      next: () => this.runSubUpdates(v),
+      pessoaFisica: isPf
+        ? {
+            rg: v.rg || null,
+            dataNascimento: v.dataNascimento || null,
+            genero: v.genero || null,
+            estadoCivil: v.estadoCivil || null,
+            profissao: v.profissao || null,
+          }
+        : null,
+      pessoaJuridica: !isPf
+        ? {
+            razaoSocial: (v.razaoSocial || v.nome).trim(),
+            nomeFantasia: v.nomeFantasia || v.nomeExibicao || v.nome || null,
+            inscricaoEstadual: v.inscricaoEstadual || null,
+            inscricaoMunicipal: v.inscricaoMunicipal || null,
+            responsavel: v.responsavel || null,
+          }
+        : null,
+      contatos: [],
+      enderecos: [],
+      documentos: [],
+      anexos: [],
+    });
+
+    const clienteUpdate$ = this.clientesService.update(this.clienteId, {
+      pessoaId,
+      codigo: this.cliente?.codigo ?? this.clienteId,
+      status: Number(v.status ?? 1),
+      vip: Boolean(v.vip),
+      observacoes: v.observacoes || null,
+      origemId: v.origemId ? Number(v.origemId) : null,
+    });
+
+    forkJoin([pessoaUpdate$, clienteUpdate$]).subscribe({
+      next: () => this.runSubUpdates(v, pessoaId),
       error: (err: any) => {
         this.saving = false;
-        this.saveError = err?.error?.message ?? 'Erro ao salvar cliente.';
+        this.saveError =
+          err?.error?.detail ?? err?.error?.message ?? 'Erro ao salvar cliente.';
       },
     });
   }
 
-  private runSubUpdates(v: any): void {
+  private runSubUpdates(v: any, pessoaId: number): void {
     const reqs: any[] = [];
 
     // Delete removed endereços and contatos
@@ -445,38 +511,6 @@ export class ClienteEditar implements OnInit {
       reqs.push(this.clientesService.deleteEndereco(id)));
     this.deletedContatoIds.forEach((id) =>
       reqs.push(this.clientesService.deleteContato(id)));
-
-    // PF
-    if (this.isPessoaFisica) {
-      const pf = {
-        clienteId: this.clienteId,
-        cpf: v.cpf || null,
-        rg: v.rg || null,
-        dataNascimento: v.dataNascimento || null,
-        genero: v.genero || null,
-        estadoCivil: v.estadoCivil || null,
-        profissao: v.profissao || null,
-      };
-      reqs.push(this.pfId
-        ? this.clientesService.updatePf(this.pfId, pf)
-        : this.clientesService.createPf(pf));
-    }
-
-    // PJ
-    if (!this.isPessoaFisica) {
-      const pj = {
-        clienteId: this.clienteId,
-        cnpj: v.cnpj || null,
-        razaoSocial: v.razaoSocial || null,
-        nomeFantasia: v.nomeFantasia || null,
-        inscricaoEstadual: v.inscricaoEstadual || null,
-        inscricaoMunicipal: v.inscricaoMunicipal || null,
-        responsavel: v.responsavel || null,
-      };
-      reqs.push(this.pjId
-        ? this.clientesService.updatePj(this.pjId, pj)
-        : this.clientesService.createPj(pj));
-    }
 
     // Financeiro
     if (v.limiteCredito || v.prazoPagamento) {
@@ -492,26 +526,34 @@ export class ClienteEditar implements OnInit {
         : this.clientesService.createFinanceiro(fin));
     }
 
-    // Endereços
+    // Endereços (vinculados à Pessoa)
     (v.enderecos as any[]).forEach((e) => {
       const body = {
-        clienteId: this.clienteId,
-        tipo: e.tipo, cep: e.cep, logradouro: e.logradouro,
-        numero: e.numero, bairro: e.bairro, cidade: e.cidade,
-        estado: e.estado, complemento: e.complemento || null,
-        pais: e.pais || 'Brasil', principal: e.principal,
+        pessoaId,
+        tipo: this.toEnderecoTipoStr(e.tipo),
+        cep: e.cep,
+        logradouro: e.logradouro,
+        numero: e.numero,
+        bairro: e.bairro,
+        cidade: e.cidade,
+        estado: e.estado,
+        complemento: e.complemento || null,
+        pais: e.pais || 'Brasil',
+        principal: Boolean(e.principal),
       };
       reqs.push(e.id
         ? this.clientesService.updateEndereco(e.id, body)
         : this.clientesService.createEndereco(body));
     });
 
-    // Contatos
+    // Contatos (vinculados à Pessoa)
     (v.contatos as any[]).forEach((c) => {
       const body = {
-        clienteId: this.clienteId,
-        tipo: c.tipo, valor: c.valor,
-        principal: c.principal, observacao: c.observacao || null,
+        pessoaId,
+        tipo: this.toContatoTipoStr(c.tipo),
+        valor: c.valor,
+        principal: Boolean(c.principal),
+        observacao: c.observacao || null,
       };
       reqs.push(c.id
         ? this.clientesService.updateContato(c.id, body)
@@ -527,7 +569,10 @@ export class ClienteEditar implements OnInit {
       next: () => this.onComplete(),
       error: (err: any) => {
         this.saving = false;
-        this.saveError = err?.error?.message ?? 'Erro ao salvar dados adicionais.';
+        this.saveError =
+          err?.error?.detail ??
+          err?.error?.message ??
+          'Erro ao salvar dados adicionais.';
       },
     });
   }
