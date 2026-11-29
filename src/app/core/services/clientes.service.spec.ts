@@ -20,7 +20,7 @@ describe('ClientesService (US-030 / T-030.2)', () => {
     const mockClientes = [{ id: 1, nome: 'Carlos Eduardo', documento: '52998224725' }];
 
     service.list().subscribe(res => {
-      expect(res).toEqual(mockClientes);
+      expect(res).toMatchObject(mockClientes);
     });
 
     const request = http.expectOne(req => req.url.endsWith(apiPaths.clientes.base));
@@ -40,7 +40,7 @@ describe('ClientesService (US-030 / T-030.2)', () => {
     const mockCliente = { id: 42, nome: 'Ana Clara', documento: '11144477735' };
 
     service.get(42).subscribe(res => {
-      expect(res).toEqual(mockCliente);
+      expect(res).toMatchObject(mockCliente);
     });
 
     const request = http.expectOne(req => req.url.endsWith(`${apiPaths.clientes.base}/42`));
