@@ -2,17 +2,19 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { environment } from '../../../environments/environment';
 
+export type ApiQueryParams = Record<string, string | number | boolean | undefined>;
+
 @Injectable({ providedIn: 'root' })
 export class ApiClientService {
   private readonly baseUrl = environment.apiUrl;
 
   constructor(private http: HttpClient) {}
 
-  list<T>(path: string, params?: Record<string, string | number | boolean | undefined>) {
+  list<T>(path: string, params?: ApiQueryParams) {
     return this.http.get<T>(this.url(path), { params: this.toParams(params) });
   }
 
-  listTable<T>(path: string, params?: Record<string, string | number | boolean | undefined>) {
+  listTable<T>(path: string, params?: ApiQueryParams) {
     return this.http.get<T>(this.url(path), { params: this.toParams(params) });
   }
 

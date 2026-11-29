@@ -1,35 +1,36 @@
 import { Injectable } from '@angular/core';
-import { ApiClientService } from './api-client.service';
+import { Veiculo, VeiculoMarca, VeiculoModelo } from '../models';
+import { ApiClientService, ApiQueryParams } from './api-client.service';
 import { apiPaths } from './api-paths';
 
 @Injectable({ providedIn: 'root' })
 export class VeiculosService {
   constructor(private api: ApiClientService) {}
 
-  list(params?: Record<string, any>) {
-    return this.api.list(apiPaths.veiculos.base, params);
+  list<T = Veiculo[]>(params?: ApiQueryParams) {
+    return this.api.list<T>(apiPaths.veiculos.base, params);
   }
 
-  listByCliente<T = any>(clienteId: number) {
+  listByCliente<T = Veiculo[]>(clienteId: number) {
     return this.api.list<T>(apiPaths.veiculos.base, { clienteId });
   }
-  get(id: string | number) {
-    return this.api.getById(apiPaths.veiculos.base, id);
+  get<T = Veiculo>(id: string | number) {
+    return this.api.getById<T>(apiPaths.veiculos.base, id);
   }
-  create(body: any) {
-    return this.api.create(apiPaths.veiculos.base, body);
+  create<T = Veiculo, B = unknown>(body: B) {
+    return this.api.create<T, B>(apiPaths.veiculos.base, body);
   }
-  update(id: string | number, body: any) {
-    return this.api.update(apiPaths.veiculos.base, id, body);
+  update<T = Veiculo, B = unknown>(id: string | number, body: B) {
+    return this.api.update<T, B>(apiPaths.veiculos.base, id, body);
   }
   delete(id: string | number) {
     return this.api.remove(apiPaths.veiculos.base, id);
   }
 
-  marcas() {
-    return this.api.list(apiPaths.veiculos.marcas);
+  marcas<T = VeiculoMarca[]>() {
+    return this.api.list<T>(apiPaths.veiculos.marcas);
   }
-  modelos(params?: Record<string, any>) {
-    return this.api.list(apiPaths.veiculos.modelos, params);
+  modelos<T = VeiculoModelo[]>(params?: ApiQueryParams) {
+    return this.api.list<T>(apiPaths.veiculos.modelos, params);
   }
 }

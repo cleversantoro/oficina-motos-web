@@ -4,11 +4,22 @@ import {
   AtividadeProfissional,
   CreatePrestadorRequest,
   PessoaContatoResumo,
+  PessoaResumo,
   Prestador,
+  PrestadorAtividade,
+  PrestadorMecanico,
   UpdatePrestadorRequest,
 } from '../models/prestador';
-import { ApiClientService } from './api-client.service';
+import { ApiClientService, ApiQueryParams } from './api-client.service';
 import { apiPaths } from './api-paths';
+
+type RawPrestadorPayload = Partial<Prestador> & Record<string, unknown>;
+type PagedOrArray<T> = T[] | { data?: T[] };
+
+function extractItems<T>(data: PagedOrArray<T> | null | undefined): T[] {
+  if (Array.isArray(data)) return data;
+  return Array.isArray(data?.data) ? data.data : [];
+}
 
 function findContatoPrincipal(
   contatos: PessoaContatoResumo[] | null | undefined,
@@ -23,12 +34,12 @@ function findContatoPrincipal(
   return (principal ?? filtrados[0]).valor ?? null;
 }
 
-function normalizePrestador(raw: any): Prestador {
+function normalizePrestador(raw: RawPrestadorPayload): Prestador {
   const pessoa = raw?.pessoa ?? null;
-  const atividades = Array.isArray(raw?.atividades) ? raw.atividades : [];
+  const atividades: PrestadorAtividade[] = Array.isArray(raw?.atividades) ? raw.atividades : [];
   const principalAtiv =
-    atividades.find((a: any) => a?.principal && a?.ativo) ??
-    atividades.find((a: any) => a?.principal) ??
+    atividades.find((a) => a?.principal && a?.ativo) ??
+    atividades.find((a) => a?.principal) ??
     atividades[0] ??
     null;
 
@@ -65,53 +76,48 @@ function normalizePrestador(raw: any): Prestador {
 export class PrestadoresService {
   constructor(private api: ApiClientService) {}
 
-  list(params?: Record<string, any>): Observable<Prestador[]> {
+  list(params?: ApiQueryParams): Observable<Prestador[]> {
     return this.api
-      .list<any>(apiPaths.prestadores.base, params)
-      .pipe(
-        map((data: any) => {
-          const items = Array.isArray(data) ? data : data?.data ?? [];
-          return items.map((item: any) => normalizePrestador(item));
-        }),
-      );
+      .list<PagedOrArray<RawPrestadorPayload>>(apiPaths.prestadores.base, params)
+      .pipe(map((data) => extractItems(data).map((item) => normalizePrestador(item))));
   }
 
   get(id: string | number): Observable<Prestador> {
     return this.api
-      .getById<any>(apiPaths.prestadores.base, id)
-      .pipe(map((item: any) => normalizePrestador(item)));
+      .getById<RawPrestadorPayload>(apiPaths.prestadores.base, id)
+      .pipe(map((item) => normalizePrestador(item)));
   }
 
   create(body: CreatePrestadorRequest): Observable<Prestador> {
     return this.api
-      .create<any>(apiPaths.prestadores.base, body)
-      .pipe(map((item: any) => normalizePrestador(item)));
+      .create<RawPrestadorPayload, CreatePrestadorRequest>(apiPaths.prestadores.base, body)
+      .pipe(map((item) => normalizePrestador(item)));
   }
 
   update(id: string | number, body: UpdatePrestadorRequest): Observable<Prestador> {
     return this.api
-      .update<any>(apiPaths.prestadores.base, id, body)
-      .pipe(map((item: any) => normalizePrestador(item)));
+      .update<RawPrestadorPayload, UpdatePrestadorRequest>(apiPaths.prestadores.base, id, body)
+      .pipe(map((item) => normalizePrestador(item)));
   }
 
-  delete(id: string | number): Observable<any> {
+  delete(id: string | number): Observable<unknown> {
     return this.api.remove(apiPaths.prestadores.base, id);
   }
 
   atividadesProfissionais(): Observable<AtividadeProfissional[]> {
-    return this.api.list<any>(apiPaths.prestadores.atividades).pipe(
-      map((data: any) => (Array.isArray(data) ? data : data?.data ?? [])),
-    );
+    return this.api
+      .list<PagedOrArray<AtividadeProfissional>>(apiPaths.prestadores.atividades)
+      .pipe(map((data) => extractItems(data)));
   }
 
-  listPessoas(): Observable<any[]> {
-    return this.api.list<any>(apiPaths.pessoas.base).pipe(
-      map((data: any) => (Array.isArray(data) ? data : data?.data ?? [])),
-    );
+  listPessoas(): Observable<PessoaResumo[]> {
+    return this.api
+      .list<PagedOrArray<PessoaResumo>>(apiPaths.pessoas.base)
+      .pipe(map((data) => extractItems(data)));
   }
 
-  createPessoa(body: any): Observable<any> {
-    return this.api.create<any>(apiPaths.pessoas.base, body);
+  createPessoa<T = PessoaResumo, B = Record<string, unknown>>(body: B): Observable<T> {
+    return this.api.create<T, B>(apiPaths.pessoas.base, body);
   }
 
   createMecanicoEspecializacao(body: {
@@ -120,7 +126,7 @@ export class PrestadoresService {
     nivel?: string | null;
     dataAdmissao?: string | null;
     observacoes?: string | null;
-  }): Observable<any> {
-    return this.api.create<any>(apiPaths.mecanicos.base, body);
+  }): Observable<PrestadorMecanico> {
+    return this.api.create<PrestadorMecanico, typeof body>(apiPaths.mecanicos.base, body);
   }
 }

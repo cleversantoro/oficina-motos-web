@@ -44,6 +44,13 @@ module.exports = defineConfig([
     },
   },
   {
+    files: ["src/app/core/services/**/*.ts"],
+    ignores: ["**/*.spec.ts"],
+    rules: {
+      "@typescript-eslint/no-explicit-any": "error",
+    },
+  },
+  {
     files: ["**/*.html"],
     extends: [
       angular.configs.templateRecommended,

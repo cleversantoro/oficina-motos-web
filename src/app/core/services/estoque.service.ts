@@ -1,53 +1,63 @@
 import { Injectable } from '@angular/core';
-import { ApiClientService } from './api-client.service';
+import {
+  EstoqueCategoria,
+  EstoqueFabricante,
+  EstoqueLocalizacao,
+  EstoqueMovimentacao,
+  EstoquePeca,
+  EstoquePecaAnexo,
+  EstoquePecaFornecedor,
+  EstoquePecaHistorico,
+} from '../models';
+import { ApiClientService, ApiQueryParams } from './api-client.service';
 import { apiPaths } from './api-paths';
 
 @Injectable({ providedIn: 'root' })
 export class EstoqueService {
   constructor(private api: ApiClientService) {}
 
-  pecas(params?: Record<string, any>) {
-    return this.api.list(apiPaths.estoque.pecas, params);
+  pecas<T = EstoquePeca[]>(params?: ApiQueryParams) {
+    return this.api.list<T>(apiPaths.estoque.pecas, params);
   }
-  getPeca(id: string | number) {
-    return this.api.getById(apiPaths.estoque.pecas, id);
+  getPeca<T = EstoquePeca>(id: string | number) {
+    return this.api.getById<T>(apiPaths.estoque.pecas, id);
   }
-  criarPeca(body: any) {
-    return this.api.create(apiPaths.estoque.pecas, body);
+  criarPeca<T = EstoquePeca, B = unknown>(body: B) {
+    return this.api.create<T, B>(apiPaths.estoque.pecas, body);
   }
-  atualizarPeca(id: string | number, body: any) {
-    return this.api.update(apiPaths.estoque.pecas, id, body);
+  atualizarPeca<T = EstoquePeca, B = unknown>(id: string | number, body: B) {
+    return this.api.update<T, B>(apiPaths.estoque.pecas, id, body);
   }
   removerPeca(id: string | number) {
     return this.api.remove(apiPaths.estoque.pecas, id);
   }
 
-  categorias() {
-    return this.api.list(apiPaths.estoque.categorias);
+  categorias<T = EstoqueCategoria[]>() {
+    return this.api.list<T>(apiPaths.estoque.categorias);
   }
-  fabricantes() {
-    return this.api.list(apiPaths.estoque.fabricantes);
+  fabricantes<T = EstoqueFabricante[]>() {
+    return this.api.list<T>(apiPaths.estoque.fabricantes);
   }
-  localizacoes() {
-    return this.api.list(apiPaths.estoque.localizacoes);
+  localizacoes<T = EstoqueLocalizacao[]>() {
+    return this.api.list<T>(apiPaths.estoque.localizacoes);
   }
 
-  movimentar(body: any) {
-    return this.api.create(apiPaths.estoque.movimentacoes, body);
+  movimentar<T = EstoqueMovimentacao, B = unknown>(body: B) {
+    return this.api.create<T, B>(apiPaths.estoque.movimentacoes, body);
   }
-  listarMovimentacoes(params?: Record<string, any>) {
-    return this.api.list(apiPaths.estoque.movimentacoes, params);
+  listarMovimentacoes<T = EstoqueMovimentacao[]>(params?: ApiQueryParams) {
+    return this.api.list<T>(apiPaths.estoque.movimentacoes, params);
   }
-  anexos(params?: Record<string, any>) {
-    return this.api.list(apiPaths.estoque.anexos, params);
+  anexos<T = EstoquePecaAnexo[]>(params?: ApiQueryParams) {
+    return this.api.list<T>(apiPaths.estoque.anexos, params);
   }
-  fornecedores(params?: Record<string, any>) {
-    return this.api.list(apiPaths.estoque.fornecedores, params);
+  fornecedores<T = EstoquePecaFornecedor[]>(params?: ApiQueryParams) {
+    return this.api.list<T>(apiPaths.estoque.fornecedores, params);
   }
-  vincularFornecedor(body: any) {
-    return this.api.create(apiPaths.estoque.fornecedores, body);
+  vincularFornecedor<T = EstoquePecaFornecedor, B = unknown>(body: B) {
+    return this.api.create<T, B>(apiPaths.estoque.fornecedores, body);
   }
-  historicos(params?: Record<string, any>) {
-    return this.api.list(apiPaths.estoque.historicos, params);
+  historicos<T = EstoquePecaHistorico[]>(params?: ApiQueryParams) {
+    return this.api.list<T>(apiPaths.estoque.historicos, params);
   }
 }

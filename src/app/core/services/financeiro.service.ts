@@ -16,7 +16,7 @@ import {
   UpdateFinanceiroContaPagarRequest,
   UpdateFinanceiroContaReceberRequest,
 } from '../models';
-import { ApiClientService } from './api-client.service';
+import { ApiClientService, ApiQueryParams } from './api-client.service';
 import { apiPaths } from './api-paths';
 
 @Injectable({ providedIn: 'root' })
@@ -27,13 +27,13 @@ export class FinanceiroService {
     return this.api.list<FinanceiroMetodoPagamento[]>(apiPaths.financeiro.metodos);
   }
 
-  pagamentos(params?: Record<string, any>) {
+  pagamentos(params?: ApiQueryParams) {
     return this.api.list<FinanceiroPagamento[]>(apiPaths.financeiro.pagamentos, params);
   }
-  anexos(params?: Record<string, any>) {
+  anexos(params?: ApiQueryParams) {
     return this.api.list<FinanceiroAnexo[]>(apiPaths.financeiro.anexos, params);
   }
-  contasPagar(params?: Record<string, any>) {
+  contasPagar(params?: ApiQueryParams) {
     return this.api.list<FinanceiroContaPagar[]>(apiPaths.financeiro.pagar, params);
   }
   getContaPagarById(id: number | string) {
@@ -58,7 +58,7 @@ export class FinanceiroService {
       payload,
     );
   }
-  contasReceber(params?: Record<string, any>) {
+  contasReceber(params?: ApiQueryParams) {
     return this.api.list<FinanceiroContaReceber[]>(apiPaths.financeiro.receber, params);
   }
   getContaReceberById(id: number | string) {
@@ -83,10 +83,10 @@ export class FinanceiroService {
       payload,
     );
   }
-  historicos(params?: Record<string, any>) {
+  historicos(params?: ApiQueryParams) {
     return this.api.list<FinanceiroHistorico[]>(apiPaths.financeiro.historicos, params);
   }
-  lancamentos(params?: Record<string, any>) {
+  lancamentos(params?: ApiQueryParams) {
     return this.api.list<FinanceiroLancamento[]>(apiPaths.financeiro.lancamentos, params);
   }
 }
