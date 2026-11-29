@@ -19,8 +19,11 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const finishLoading = loadingService.show();
 
   const authorizedReq = token
-    ? req.clone({ setHeaders: { Authorization: `Bearer ${token}` } })
-    : req;
+    ? req.clone({
+        withCredentials: true,
+        setHeaders: { Authorization: `Bearer ${token}` },
+      })
+    : req.clone({ withCredentials: true });
 
   return next(authorizedReq).pipe(
     // Garante que o loading seja finalizado em qualquer cenário

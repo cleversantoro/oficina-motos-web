@@ -69,6 +69,8 @@ export const apiPaths = {
   ordens: {
     base: '/api/v1/OrdemServicos',
     pdf: (id: string | number) => `/api/v1/OrdemServicos/${id}/pdf`,
+    exportarCsv: '/api/v1/OrdemServicos/exportar-csv',
+    agenda: '/api/v1/OrdemServicos/agenda',
     pagamentos: '/api/v1/OrdemServicoPagamentos',
     observacoes: '/api/v1/OrdemServicoObservacoes',
     itens: '/api/v1/OrdemServicoItens',

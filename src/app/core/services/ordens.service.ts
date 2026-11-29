@@ -32,6 +32,12 @@ export class OrdensService {
   downloadPdf(id: string | number) {
     return this.api.downloadBlob(apiPaths.ordens.pdf(id));
   }
+  exportarCsv() {
+    return this.api.downloadBlob(apiPaths.ordens.exportarCsv);
+  }
+  agenda<T = OrdemServico[]>(params?: ApiQueryParams) {
+    return this.api.list<T>(apiPaths.ordens.agenda, params);
+  }
   create<T = OrdemServico, B = CreateOrdemServicoRequest>(body: B) {
     return this.api.create<T, B>(apiPaths.ordens.base, body);
   }

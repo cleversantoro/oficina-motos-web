@@ -157,6 +157,15 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'ordens/agenda',
+        canActivate: [ordensPermissionGuard],
+        data: { ordensAction: 'visualizar' },
+        loadComponent: () =>
+          import('./features/ordens-servico/pages/os-agenda/os-agenda').then(
+            (m) => m.OsAgendaComponent,
+          ),
+      },
+      {
         path: 'ordens/:id',
         canActivate: [ordensPermissionGuard],
         data: { ordensAction: 'visualizar' },

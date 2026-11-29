@@ -1,4 +1,7 @@
 import { ChangeDetectionStrategy, Component, OnInit, ViewChild, computed, signal } from '@angular/core';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { Router } from '@angular/router';
 import { forkJoin } from 'rxjs';
 import { AuthService } from '../../../../core/auth/auth.service';
@@ -21,7 +24,14 @@ type OrdemRow = OrdemServico & Record<string, unknown>;
 @Component({
   selector: 'app-os-lista',
   standalone: true,
-  imports: [...SIMPLE_BUTTON_IMPORTS, DatatableComponent, ConfirmModalComponent],
+  imports: [
+    ...SIMPLE_BUTTON_IMPORTS,
+    MatButtonModule,
+    MatIconModule,
+    MatProgressSpinnerModule,
+    DatatableComponent,
+    ConfirmModalComponent,
+  ],
   templateUrl: './os-lista.html',
   styleUrl: './os-lista.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -31,6 +41,7 @@ export class OsListaComponent implements OnInit {
 
   readonly ordens = signal<OrdemServico[]>([]);
   readonly loading = signal(false);
+  readonly exportingCsv = signal(false);
   readonly error = signal<string | null>(null);
   mostrarModal = false;
   itemParaDeletarId: number | null = null;
@@ -125,6 +136,32 @@ export class OsListaComponent implements OnInit {
       return;
     }
     void this.router.navigate(['/ordens/novo']);
+  }
+
+  openAgenda(): void {
+    void this.router.navigate(['/ordens/agenda']);
+  }
+
+  exportarCsv(): void {
+    if (this.exportingCsv()) return;
+    this.exportingCsv.set(true);
+
+    this.ordensService.exportarCsv().subscribe({
+      next: (blob) => {
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `ordens-servico-${new Date().toISOString().slice(0, 10)}.csv`;
+        link.click();
+        URL.revokeObjectURL(url);
+        this.exportingCsv.set(false);
+        this.toast.success('Exportação concluída', 'Arquivo CSV das ordens de serviço baixado.');
+      },
+      error: () => {
+        this.exportingCsv.set(false);
+        this.toast.error('Erro na exportação', 'Não foi possível exportar o CSV das ordens de serviço.');
+      },
+    });
   }
 
   openDetails(ordem: OrdemServico): void {

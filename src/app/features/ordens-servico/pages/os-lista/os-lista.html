@@ -6,9 +6,36 @@
       <p class="muted">Consulte atendimentos, status e responsáveis.</p>
     </div>
 
-    @if (canCreateOrdem()) {
-      <button pButton type="button" icon="fa-solid fa-plus" label="Nova OS" class="btn-cta" (click)="openNew()"></button>
-    }
+    <div class="header-actions">
+      <button
+        mat-stroked-button
+        type="button"
+        class="btn-action"
+        (click)="openAgenda()"
+      >
+        <mat-icon aria-hidden="true">calendar_month</mat-icon>
+        Agenda
+      </button>
+
+      <button
+        mat-stroked-button
+        type="button"
+        class="btn-action"
+        [disabled]="exportingCsv()"
+        (click)="exportarCsv()"
+      >
+        @if (exportingCsv()) {
+          <mat-spinner diameter="16" aria-label="Exportando CSV"></mat-spinner>
+        } @else {
+          <mat-icon aria-hidden="true">download</mat-icon>
+        }
+        Exportar CSV
+      </button>
+
+      @if (canCreateOrdem()) {
+        <button pButton type="button" icon="fa-solid fa-plus" label="Nova OS" class="btn-cta" (click)="openNew()"></button>
+      }
+    </div>
   </header>
 
   @if (error(); as message) {

@@ -1,0 +1,136 @@
+<section class="agenda-shell">
+  <header class="agenda-header">
+    <div>
+      <p class="eyebrow">Ordem de Serviço</p>
+      <h1>Agenda de Ordens de Serviço</h1>
+      <p class="muted">Acompanhe previsões de entrega e abertura de OS por período.</p>
+    </div>
+
+    <div class="header-actions">
+      <button mat-stroked-button type="button" class="btn-outline" (click)="voltarParaLista()">
+        <mat-icon aria-hidden="true">arrow_back</mat-icon>
+        Voltar à Lista
+      </button>
+
+      <button
+        mat-flat-button
+        color="primary"
+        type="button"
+        class="btn-export"
+        [disabled]="exportingCsv()"
+        (click)="exportarCsv()"
+      >
+        @if (exportingCsv()) {
+          <mat-spinner diameter="16" aria-label="Exportando CSV"></mat-spinner>
+        } @else {
+          <mat-icon aria-hidden="true">download</mat-icon>
+        }
+        Exportar CSV
+      </button>
+    </div>
+  </header>
+
+  <form class="filtros-bar" (ngSubmit)="carregarAgenda()" aria-label="Filtros da agenda de ordens">
+    <mat-form-field appearance="outline" class="filtro-field">
+      <mat-label>Data início</mat-label>
+      <input
+        matInput
+        type="date"
+        name="inicio"
+        [ngModel]="inicio()"
+        (ngModelChange)="inicio.set($event)"
+      />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="filtro-field">
+      <mat-label>Data fim</mat-label>
+      <input
+        matInput
+        type="date"
+        name="fim"
+        [ngModel]="fim()"
+        (ngModelChange)="fim.set($event)"
+      />
+    </mat-form-field>
+
+    <div class="filtros-actions">
+      <button mat-flat-button color="primary" type="submit" [disabled]="loading()">
+        <mat-icon aria-hidden="true">filter_list</mat-icon>
+        Filtrar
+      </button>
+      <button mat-stroked-button type="button" class="btn-outline" [disabled]="loading()" (click)="limparFiltros()">
+        <mat-icon aria-hidden="true">restart_alt</mat-icon>
+        Próximos 30 dias
+      </button>
+    </div>
+  </form>
+
+  @if (loading()) {
+    <div class="state-card" role="status" aria-live="polite">
+      <mat-spinner diameter="32"></mat-spinner>
+      <span>Carregando agenda de ordens de serviço...</span>
+    </div>
+  } @else if (error(); as message) {
+    <div class="state-card state-error" role="alert">
+      <mat-icon aria-hidden="true">error_outline</mat-icon>
+      <span>{{ message }}</span>
+      <button mat-stroked-button type="button" class="btn-outline" (click)="carregarAgenda()">
+        Tentar novamente
+      </button>
+    </div>
+  } @else if (grupos().length === 0) {
+    <div class="state-card state-empty">
+      <mat-icon aria-hidden="true">event_available</mat-icon>
+      <div>
+        <h2>Nenhuma OS agendada neste período</h2>
+        <p class="muted">Ajuste as datas do filtro acima para consultar outros intervalos.</p>
+      </div>
+    </div>
+  } @else {
+    <div class="agenda-groups">
+      @for (grupo of grupos(); track grupo.dataIso) {
+        <section class="agenda-day" [attr.aria-label]="'Ordens de ' + grupo.dataIso">
+          <div class="day-header">
+            <mat-icon aria-hidden="true">event</mat-icon>
+            <h2>
+              @if (grupo.dataIso !== 'Sem data') {
+                {{ grupo.dataIso | date: 'dd/MM/yyyy' }}
+              } @else {
+                Sem data definida
+              }
+            </h2>
+            <span class="day-count">{{ grupo.itens.length }} OS</span>
+          </div>
+
+          <div class="cards-grid">
+            @for (os of grupo.itens; track os.id) {
+              <mat-card
+                class="os-card"
+                tabindex="0"
+                role="button"
+                [attr.aria-label]="'Abrir detalhes da OS número ' + os.id"
+                (click)="abrirDetalhe(os.id)"
+                (keydown.enter)="abrirDetalhe(os.id)"
+                (keydown.space)="$event.preventDefault(); abrirDetalhe(os.id)"
+              >
+                <mat-card-header>
+                  <mat-card-title>OS #{{ os.id }}</mat-card-title>
+                  <mat-card-subtitle>
+                    Abertura: {{ os.dataAbertura | date: 'dd/MM/yyyy HH:mm' }}
+                  </mat-card-subtitle>
+                </mat-card-header>
+
+                <mat-card-content>
+                  <p class="os-desc">{{ os.descricaoProblema || 'Sem descrição informada.' }}</p>
+                  <mat-chip-set aria-label="Status da ordem">
+                    <mat-chip highlighted>{{ statusLabel(os.status) }}</mat-chip>
+                  </mat-chip-set>
+                </mat-card-content>
+              </mat-card>
+            }
+          </div>
+        </section>
+      }
+    </div>
+  }
+</section>
