@@ -1,16 +1,20 @@
 // ============================================================
-// FORNECEDOR — interfaces de resposta e requisição
-// Baseadas em FornecedorResponseDTO / FornecedorRequestDTO (backend)
+// FORNECEDOR — interfaces de resposta e requisição (Schema v2)
+// Alinhadas a FornecedorResponseDTO / CreateFornecedorDTO + Pessoa
 // ============================================================
+
+import { PessoaResumo } from './prestador';
 
 // ---- Response: sub-recursos ----
 
 export interface FornecedorSegmento {
   id: number;
-  codigo: string;
+  codigo?: string;
   nome: string;
   descricao: string | null;
   ativo: boolean;
+  createdAt?: string;
+  updatedAt?: string | null;
 }
 
 export interface FornecedorSegmentoRel {
@@ -109,28 +113,39 @@ export interface FornecedorAvaliacao {
 
 export interface Fornecedor {
   id: number;
+  pessoaId?: number;
+  pessoa?: PessoaResumo | null;
   codigo: string;
   tipo: string;
-  razaoSocial: string;
-  nomeFantasia: string;
-  documento: string;
-  inscricaoEstadual: string | null;
-  inscricaoMunicipal: string | null;
   segmentoPrincipalId: number | null;
-  website: string | null;
-  email: string | null;
-  telefonePrincipal: string | null;
+  segmentoPrincipal?: FornecedorSegmento | null;
   status: string;
   condicaoPagamentoPadrao: string | null;
   prazoEntregaMedio: number | null;
   notaMedia: number | null;
-  observacoes: string | null;
   prazoGarantiaPadrao: string | null;
   termosNegociados: string | null;
   atendimentoPersonalizado: boolean;
   retiradaLocal: boolean;
   ratingLogistica: number | null;
   ratingQualidade: number | null;
+  observacoes: string | null;
+  segmentos?: FornecedorSegmentoRel[];
+  representantes?: FornecedorRepresentante[];
+  bancos?: FornecedorBanco[];
+  certificacoes?: FornecedorCertificacao[];
+  avaliacoes?: FornecedorAvaliacao[];
+  createdAt?: string;
+  updatedAt?: string | null;
+  // Campos normalizados de Pessoa pelo FornecedoresService
+  razaoSocial: string;
+  nomeFantasia: string;
+  documento: string;
+  inscricaoEstadual: string | null;
+  inscricaoMunicipal: string | null;
+  website: string | null;
+  email: string | null;
+  telefonePrincipal: string | null;
 }
 
 // ---- Requests ----

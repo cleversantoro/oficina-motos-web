@@ -15,17 +15,18 @@ describe('EstoqueEntradaModalComponent (US-019)', () => {
   const mockPeca: EstoquePeca = {
     id: 10,
     codigo: 'PEC-010',
+    nome: 'Filtro de Ar Esportivo',
     descricao: 'Filtro de Ar Esportivo',
     fabricanteId: 1,
     categoriaId: 2,
     localizacaoId: 1,
-    precoUnitario: 120,
-    quantidade: 5,
+    precoVenda: 120,
+    custoMedio: 80,
+    quantidadeEstoque: 5,
     estoqueMinimo: 3,
     estoqueMaximo: 30,
     unidade: 'UN',
-    status: 'Ativo',
-    observacoes: 'Compatível com 300cc',
+    ativo: true,
   };
 
   const mockEstoqueService = {
@@ -55,7 +56,7 @@ describe('EstoqueEntradaModalComponent (US-019)', () => {
         usuario: 'Carlos Estoquista',
       }),
     );
-    mockEstoqueService.atualizarPeca.mockReturnValue(of({ ...mockPeca, quantidade: 13 }));
+    mockEstoqueService.atualizarPeca.mockReturnValue(of({ ...mockPeca, quantidadeEstoque: 13 }));
 
     await TestBed.configureTestingModule({
       imports: [EstoqueEntradaModalComponent],
@@ -111,7 +112,7 @@ describe('EstoqueEntradaModalComponent (US-019)', () => {
       10,
       expect.objectContaining({
         codigo: 'PEC-010',
-        quantidade: 13,
+        quantidadeEstoque: 13,
       }),
     );
 

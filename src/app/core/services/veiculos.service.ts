@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Veiculo, VeiculoMarca, VeiculoModelo } from '../models';
+import { Veiculo, VeiculoHistoricoMecanico, VeiculoMarca, VeiculoModelo } from '../models';
 import { ApiClientService, ApiQueryParams } from './api-client.service';
 import { apiPaths } from './api-paths';
 
@@ -16,6 +16,9 @@ export class VeiculosService {
   }
   get<T = Veiculo>(id: string | number) {
     return this.api.getById<T>(apiPaths.veiculos.base, id);
+  }
+  historicoMecanicos<T = VeiculoHistoricoMecanico[]>(id: string | number) {
+    return this.api.list<T>(apiPaths.veiculos.historicoMecanicos(id));
   }
   create<T = Veiculo, B = unknown>(body: B) {
     return this.api.create<T, B>(apiPaths.veiculos.base, body);

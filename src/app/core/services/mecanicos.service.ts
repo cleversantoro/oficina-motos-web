@@ -1,14 +1,5 @@
 import { Injectable } from '@angular/core';
-import {
-  Mecanico,
-  MecanicoCertificacao,
-  MecanicoContato,
-  MecanicoDisponibilidade,
-  MecanicoDocumento,
-  MecanicoEndereco,
-  MecanicoEspecialidade,
-  MecanicoExperiencia,
-} from '../models';
+import { Mecanico } from '../models';
 import { ApiClientService, ApiQueryParams } from './api-client.service';
 import { apiPaths } from './api-paths';
 
@@ -36,28 +27,4 @@ export class MecanicosService {
     return this.api.remove(apiPaths.mecanicos.base, id);
   }
 
-  especialidades<T = MecanicoEspecialidade[]>() {
-    return this.api.list<T>(apiPaths.mecanicos.especialidades);
-  }
-  vincularEspecialidade<T = unknown, B = unknown>(body: B) {
-    return this.api.create<T, B>(apiPaths.mecanicos.especialidadesRel, body);
-  }
-  certificacoes<T = MecanicoCertificacao[]>(params?: ApiQueryParams) {
-    return this.api.list<T>(apiPaths.mecanicos.certificacoes, params);
-  }
-  contatos<T = MecanicoContato[]>(params?: ApiQueryParams) {
-    return this.api.list<T>(apiPaths.mecanicos.contatos, params);
-  }
-  disponibilidades<T = MecanicoDisponibilidade[]>(params?: ApiQueryParams) {
-    return this.api.list<T>(apiPaths.mecanicos.disponibilidades, params);
-  }
-  documentos<T = MecanicoDocumento[]>(params?: ApiQueryParams) {
-    return this.api.list<T>(apiPaths.mecanicos.documentos, params);
-  }
-  enderecos<T = MecanicoEndereco[]>(params?: ApiQueryParams) {
-    return this.api.list<T>(apiPaths.mecanicos.enderecos, params);
-  }
-  experiencias<T = MecanicoExperiencia[]>(params?: ApiQueryParams) {
-    return this.api.list<T>(apiPaths.mecanicos.experiencias, params);
-  }
 }

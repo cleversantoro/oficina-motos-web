@@ -75,8 +75,8 @@ export class VeiculoDetalhe implements OnInit {
   }
 
   get anoDisplay(): string {
-    const fab = this.veiculo?.anoFab;
-    const mod = this.veiculo?.anoMod;
+    const fab = this.veiculo?.anoFabricacao;
+    const mod = this.veiculo?.anoModelo;
     if (!fab) return '—';
     if (mod && mod !== fab) return `${fab}/${mod}`;
     return String(fab);

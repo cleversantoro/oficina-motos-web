@@ -51,7 +51,7 @@ export class EstoqueSaidaModalComponent {
   });
 
   get saldoDisponivel(): number {
-    return Number(this.peca?.quantidade ?? 0);
+    return Number(this.peca?.quantidadeEstoque ?? 0);
   }
 
   get excedeSaldo(): boolean {
@@ -112,17 +112,19 @@ export class EstoqueSaidaModalComponent {
     const novaQuantidade = Math.max(0, this.saldoDisponivel - quantidade);
     const updatePecaPayload: UpdateEstoquePecaRequest = {
       codigo: this.peca.codigo,
+      codigoBarras: this.peca.codigoBarras ?? this.peca.codigoBarra ?? null,
+      nome: this.peca.nome,
       descricao: this.peca.descricao,
       fabricanteId: this.peca.fabricanteId,
       categoriaId: this.peca.categoriaId,
       localizacaoId: this.peca.localizacaoId,
-      precoUnitario: this.peca.precoUnitario,
-      quantidade: novaQuantidade,
+      unidade: this.peca.unidade,
+      quantidadeEstoque: novaQuantidade,
       estoqueMinimo: this.peca.estoqueMinimo,
       estoqueMaximo: this.peca.estoqueMaximo,
-      unidade: this.peca.unidade,
-      status: this.peca.status,
-      observacoes: this.peca.observacoes,
+      custoMedio: this.peca.custoMedio,
+      precoVenda: this.peca.precoVenda,
+      ativo: this.peca.ativo ?? true,
     };
 
     let createdMov: EstoqueMovimentacao;

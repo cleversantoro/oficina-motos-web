@@ -37,26 +37,26 @@
       <div class="thumb"></div>
       <div>
         <a class="prod-name prod-link" [routerLink]="['/estoque', item.id]" (click)="$event.stopPropagation()">
-          {{ item.descricao }}
+          {{ item.nome }}
         </a>
-        <p class="sku">SKU: {{ item.codigo }} · {{ item.categoriaNome }}</p>
+        <p class="sku">SKU: {{ item.codigo }} · {{ item.categoria.nome }}</p>
       </div>
     </div>
   </ng-template>
 
   <ng-template #precoTpl let-item>
-    R$ {{ item.precoUnitario | number : '1.0-2' }}
+    R$ {{ item.precoVenda | number : '1.0-2' }}
   </ng-template>
 
   <ng-template #localizacaoTpl let-item>
-    <span class="location">{{ item.localizacaoNome }}</span>
+    <span class="location">{{ item.localizacao.nome }}</span>
   </ng-template>
 
   <ng-template #estoqueTpl let-item>
     <div class="stock-cell">
       <span class="stock" [class.low]="isCritico(item)">
         @if (isCritico(item)) {⚠}
-        {{ item.quantidade }} {{ (item.unidade || 'un').toLowerCase() }}
+        {{ item.quantidadeEstoque }} {{ (item.unidade || 'un').toLowerCase() }}
       </span>
       @if (isCritico(item)) {
         <span class="badge-critico">Crítico</span>

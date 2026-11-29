@@ -241,33 +241,33 @@
         </label>
 
         <!-- Ano Fabricação -->
-        <label class="field" [class.invalid]="hasError('anoFab')">
+        <label class="field" [class.invalid]="hasError('anoFabricacao')">
           <span class="field-label">Ano de Fabricação</span>
           <input
             type="number"
             class="form-control"
-            formControlName="anoFab"
+            formControlName="anoFabricacao"
             placeholder="Ex: 2023"
             min="1950"
             [max]="anoMaximo"
           />
-          @if (hasError('anoFab')) {
+          @if (hasError('anoFabricacao')) {
             <span class="error-msg">Ano de fabricação inválido (a partir de 1950).</span>
           }
         </label>
 
         <!-- Ano Modelo -->
-        <label class="field" [class.invalid]="hasError('anoMod')">
+        <label class="field" [class.invalid]="hasError('anoModelo')">
           <span class="field-label">Ano do Modelo</span>
           <input
             type="number"
             class="form-control"
-            formControlName="anoMod"
+            formControlName="anoModelo"
             placeholder="Ex: 2024"
             min="1950"
             [max]="anoMaximo"
           />
-          @if (hasError('anoMod')) {
+          @if (hasError('anoModelo')) {
             <span class="error-msg">Ano do modelo inválido (até {{ anoMaximo }}).</span>
           }
         </label>
@@ -286,16 +286,16 @@
         </label>
 
         <!-- Quilometragem (KM) -->
-        <label class="field" [class.invalid]="hasError('km')">
+        <label class="field" [class.invalid]="hasError('quilometragem')">
           <span class="field-label">Quilometragem Atual (KM)</span>
           <input
             type="number"
             class="form-control"
-            formControlName="km"
+            formControlName="quilometragem"
             placeholder="Ex: 12500"
             min="0"
           />
-          @if (hasError('km')) {
+          @if (hasError('quilometragem')) {
             <span class="error-msg">A quilometragem não pode ser negativa.</span>
           }
         </label>

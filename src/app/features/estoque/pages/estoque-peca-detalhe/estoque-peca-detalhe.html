@@ -23,14 +23,14 @@
       <div class="header-info">
         <div class="sku-row">
           <span class="sku-badge">SKU: {{ item.codigo }}</span>
-          <span class="status-pill" [class.ativo]="item.status.toUpperCase() === 'ATIVO'">
-            {{ item.status }}
+          <span class="status-pill" [class.ativo]="item.ativo !== false">
+            {{ item.ativo !== false ? 'Ativo' : 'Inativo' }}
           </span>
           @if (isCritico()) {
             <span class="badge-critico">Crítico</span>
           }
         </div>
-        <h1>{{ item.descricao }}</h1>
+        <h1>{{ item.nome || item.descricao }}</h1>
         <p class="meta-line">
           Fabricante: <strong>{{ getFabricanteNome(item.fabricanteId) }}</strong> ·
           Categoria: <strong>{{ getCategoriaNome(item.categoriaId) }}</strong> ·
@@ -49,7 +49,7 @@
         <button
           type="button"
           class="btn-action btn-saida"
-          [disabled]="item.quantidade <= 0"
+          [disabled]="item.quantidadeEstoque <= 0"
           (click)="abrirModalSaida()"
         >
           - Registrar Saída
@@ -62,7 +62,7 @@
         <span class="stat-label">Saldo Atual</span>
         <div class="stat-value-row">
           <strong class="stat-value">
-            {{ item.quantidade }} {{ (item.unidade || 'UN').toLowerCase() }}
+            {{ item.quantidadeEstoque }} {{ (item.unidade || 'UN').toLowerCase() }}
           </strong>
           @if (isCritico()) {
             <span class="badge-critico">Crítico</span>
@@ -78,8 +78,8 @@
       </div>
 
       <div class="stat-card">
-        <span class="stat-label">Preço Unitário</span>
-        <strong class="stat-value">R$ {{ item.precoUnitario | number : '1.2-2' }}</strong>
+        <span class="stat-label">Preço de Venda</span>
+        <strong class="stat-value">R$ {{ item.precoVenda | number : '1.2-2' }}</strong>
       </div>
 
       <div class="stat-card">
@@ -88,10 +88,10 @@
       </div>
     </div>
 
-    @if (item.observacoes) {
+    @if (item.nome && item.nome !== item.nome) {
       <section class="card obs-card">
-        <h2>Observações</h2>
-        <p>{{ item.observacoes }}</p>
+        <h2>Descrição</h2>
+        <p>{{ item.nome }}</p>
       </section>
     }
 

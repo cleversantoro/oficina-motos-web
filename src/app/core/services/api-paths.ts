@@ -23,6 +23,7 @@ export const apiPaths = {
   },
   veiculos: {
     base: '/api/v1/Veiculos',
+    historicoMecanicos: (id: string | number) => `/api/v1/Veiculos/${id}/historico-mecanicos`,
     marcas: '/api/v1/VeiculoMarcas',
     modelos: '/api/v1/VeiculoModelos',
   },

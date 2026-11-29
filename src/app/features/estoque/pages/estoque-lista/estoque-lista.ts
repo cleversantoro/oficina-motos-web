@@ -93,27 +93,27 @@ export class EstoqueLista implements OnInit {
   ngOnInit(): void {
     this.columns = [
       {
-        field: 'descricao',
+        field: 'nome',
         header: 'Produto',
         subField: 'codigo',
         cellTemplate: this.produtoTpl,
       },
       {
-        field: 'precoUnitario',
+        field: 'precoVenda',
         header: 'Preço Venda',
         cellTemplate: this.precoTpl,
       },
       {
-        field: 'fabricanteNome',
+        field: 'fabricante.nome',
         header: 'Fabricante',
       },
       {
-        field: 'localizacaoNome',
+        field: 'localizacao.nome',
         header: 'Localização',
         cellTemplate: this.localizacaoTpl,
       },
       {
-        field: 'quantidade',
+        field: 'quantidadeEstoque',
         header: 'Estoque',
         cellTemplate: this.estoqueTpl,
       },
@@ -147,7 +147,7 @@ export class EstoqueLista implements OnInit {
   }
 
   get estatisticas() {
-    const valorTotal = this.itens.reduce((s, i) => s + i.precoUnitario * i.quantidade, 0);
+    const valorTotal = this.itens.reduce((s, i) => s + i.precoVenda * i.quantidadeEstoque, 0);
     const criticos = this.itens.filter((i) => this.isCritico(i)).length;
     return [
       {
@@ -181,12 +181,12 @@ export class EstoqueLista implements OnInit {
       if (filtroBaixo && !this.isCritico(i)) {
         return false;
       }
-      if (filtroReposicao && i.quantidade > i.estoqueMinimo) {
+      if (filtroReposicao && i.quantidadeEstoque > i.estoqueMinimo) {
         return false;
       }
       if (!q) return true;
       return (
-        (i.descricao ?? '').toLowerCase().includes(q) ||
+        (i.nome ?? '').toLowerCase().includes(q) ||
         (i.codigo ?? '').toLowerCase().includes(q)
       );
     });
@@ -221,7 +221,7 @@ export class EstoqueLista implements OnInit {
   }
 
   isCritico(item: EstoquePeca): boolean {
-    return item.quantidade < item.estoqueMinimo;
+    return item.quantidadeEstoque < item.estoqueMinimo;
   }
 
   canDeleteItem(): boolean {

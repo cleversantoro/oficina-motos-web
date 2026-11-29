@@ -89,7 +89,7 @@ export class OsItemPecaModalComponent {
         const lista: EstoquePeca[] = Array.isArray(res) ? res : res?.items || [];
         const filtradas = lista.filter(p => {
           const cod = (p.codigo || '').toLowerCase();
-          const desc = (p.descricao || '').toLowerCase();
+          const desc = (p.nome || '').toLowerCase();
           return cod.includes(buscaLimpa) || desc.includes(buscaLimpa);
         });
         this.pecasSugeridas.set(filtradas.slice(0, 8));
@@ -103,10 +103,10 @@ export class OsItemPecaModalComponent {
 
   selecionarPeca(peca: EstoquePeca): void {
     this.pecaSelecionada.set(peca);
-    this.descricao.set(`${peca.codigo} - ${peca.descricao}`);
-    this.valorUnitario.set(Number(peca.precoUnitario) || 0);
+    this.descricao.set(`${peca.codigo} - ${peca.nome}`);
+    this.valorUnitario.set(Number(peca.precoVenda) || 0);
     this.pecasSugeridas.set([]);
-    this.termoBusca.set(`${peca.codigo} - ${peca.descricao}`);
+    this.termoBusca.set(`${peca.codigo} - ${peca.nome}`);
   }
 
   limparPeca(): void {

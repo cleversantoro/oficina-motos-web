@@ -15,17 +15,18 @@ describe('EstoquePecaDetalheComponent (US-019)', () => {
   const mockPeca = {
     id: 10,
     codigo: 'PEC-010',
+    nome: 'Pastilha de Freio Dianteira',
     descricao: 'Pastilha de Freio Dianteira',
     fabricanteId: 1,
     categoriaId: 2,
     localizacaoId: 3,
-    precoUnitario: 95.5,
-    quantidade: 2,
+    precoVenda: 95.5,
+    custoMedio: 60,
+    quantidadeEstoque: 2,
     estoqueMinimo: 5,
     estoqueMaximo: 30,
     unidade: 'PAR',
-    status: 'Ativo',
-    observacoes: 'Linha original',
+    ativo: true,
   };
 
   const mockMovimentacoes = [

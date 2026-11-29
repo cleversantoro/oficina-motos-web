@@ -62,10 +62,10 @@ export class OsListaComponent implements OnInit {
     { field: 'id', header: 'ID', dataType: 'number', width: '90px', sortable: true },
     { field: 'status', header: 'Status', dataType: 'badge', sortable: true },
     { field: 'dataAbertura', header: 'Abertura', dataType: 'date', sortable: true },
-    { field: 'clienteNome', header: 'Cliente', sortable: true },
-    { field: 'mecanicoNome', header: 'Mecânico', sortable: true },
-    { field: 'veiculoModeloNome', header: 'Veículo', sortable: true },
-    { field: 'veiculoPlaca', header: 'Placa', sortable: true },
+    { field: 'cliente.pessoa.nome', header: 'Cliente', sortable: true },
+    //{ field: 'itens.prestador.pessoa.nome', header: 'Mecânico', sortable: true },
+    { field: 'veiculo.marca.nome', header: 'Veículo', sortable: true },
+    { field: 'veiculo.placa', header: 'Placa', sortable: true },
     { field: 'descricaoProblema', header: 'Descrição', width:'50px', sortable: false },
   ];
 

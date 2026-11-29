@@ -1,7 +1,9 @@
 // ============================================================
-// CLIENTE — interfaces de resposta e requisição
-// Baseadas em ClienteResponseDTO / ClienteRequestDTO (backend)
+// CLIENTE — interfaces de resposta e requisição (Schema v2)
+// Alinhadas a ClienteResponseDTO / CreateClienteDTO + Pessoa
 // ============================================================
+
+import { PessoaResumo } from './prestador';
 
 // ---- Enums ----
 
@@ -39,6 +41,9 @@ export interface ClienteOrigem {
   id: number;
   nome: string;
   descricao: string | null;
+  ativo?: boolean;
+  createdAt?: string;
+  updatedAt?: string | null;
 }
 
 export interface ClientePf {
@@ -129,10 +134,13 @@ export interface ClienteLgpdConsentimento {
   clienteId: number;
   tipo: number;
   aceito: boolean;
+  dataConsentimento?: string | null;
   data: string | null;
   validoAte: string | null;
   observacoes: string | null;
   canal: string;
+  createdAt?: string;
+  updatedAt?: string | null;
 }
 
 // ---- Response: entidade principal ----
@@ -140,30 +148,35 @@ export interface ClienteLgpdConsentimento {
 export interface Cliente {
   id: number;
   codigo: number;
+  pessoaId?: number | null;
+  pessoa?: PessoaResumo | null;
+  origemId: number | null;
+  origem: ClienteOrigem | null;
+  status: number;
+  statusDescricao?: string | null;
+  vip: boolean;
+  observacoes: string | null;
+  financeiro: ClienteFinanceiro | null;
+  indicacoes: ClienteIndicacao[];
+  consentimentosLgpd: ClienteLgpdConsentimento[];
+  createdAt: string;
+  updatedAt: string | null;
+  // Campos normalizados de Pessoa pelo ClientesService
   nome: string;
   nomeExibicao: string;
   email: string | null;
   telefone: string | null;
   documento: string;
   tipo: number;
-  status: number;
-  vip: boolean;
-  observacoes: string | null;
-  origemCadastroId: number;
-  origemId: number | null;
+  tipoDescricao?: string | null;
+  origemCadastroId?: number;
   origemDescricao: string | null;
-  origem: ClienteOrigem | null;
   pessoaFisica: ClientePf | null;
   pessoaJuridica: ClientePj | null;
-  financeiro: ClienteFinanceiro | null;
   anexos: ClienteAnexo[];
   contatos: ClienteContato[];
   documentos: ClienteDocumento[];
   enderecos: ClienteEndereco[];
-  indicacoes: ClienteIndicacao[];
-  consentimentosLgpd: ClienteLgpdConsentimento[];
-  createdAt: string;
-  updatedAt: string | null;
 }
 
 /** Versão resumida retornada pelo endpoint /table (listagem paginada). */
@@ -188,31 +201,37 @@ export interface ClienteTableRow {
 // ---- Requests ----
 
 export interface CreateClienteRequest {
-  nome: string;
-  nomeExibicao?: string;
-  cpf: string;
-  documento?: string;
-  tipo?: ClienteTipo;
+  pessoaId?: number;
+  codigo?: number;
+  origemId?: number | null;
   status?: number;
   vip?: boolean;
   observacoes?: string | null;
-  origemId?: number | null;
-  email: string;
-  telefone: string;
+  // Compatibilidade legado
+  nome?: string;
+  nomeExibicao?: string;
+  cpf?: string;
+  documento?: string;
+  tipo?: ClienteTipo;
+  email?: string;
+  telefone?: string;
 }
 
 export interface UpdateClienteRequest {
-  nome: string;
-  nomeExibicao: string;
-  documento: string;
-  tipo: number;
+  pessoaId?: number;
+  codigo?: number;
+  origemId: number | null;
   status: number;
   vip: boolean;
   observacoes: string | null;
-  origemCadastroId: number;
-  telefone: string | null;
-  email: string | null;
-  origemId: number | null;
+  // Compatibilidade legado
+  nome?: string;
+  nomeExibicao?: string;
+  documento?: string;
+  tipo?: number;
+  origemCadastroId?: number;
+  telefone?: string | null;
+  email?: string | null;
 }
 
 export interface CreateClienteOrigemRequest {

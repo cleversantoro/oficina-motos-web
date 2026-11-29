@@ -44,11 +44,11 @@
                 <span class="item-desc">{{ peca.descricao }}</span>
               </div>
               <div class="item-meta">
-                <span class="item-stock" [class.low]="peca.quantidade <= 0">
-                  Estoque: {{ peca.quantidade }} {{ peca.unidade || 'UN' }}
+                <span class="item-stock" [class.low]="peca.quantidadeEstoque <= 0">
+                  Estoque: {{ peca.quantidadeEstoque }} {{ peca.unidade || 'UN' }}
                 </span>
                 <span class="item-price">
-                  {{ peca.precoUnitario | currency: 'BRL':'symbol':'1.2-2' }}
+                  {{ peca.precoVenda | currency: 'BRL':'symbol':'1.2-2' }}
                 </span>
               </div>
             </li>
@@ -66,8 +66,8 @@
         </div>
         <div class="selected-stock-tag">
           <p-tag
-            [value]="'Estoque: ' + sel.quantidade + ' ' + (sel.unidade || 'UN')"
-            [severity]="sel.quantidade > 0 ? 'success' : 'danger'"
+            [value]="'Estoque: ' + sel.quantidadeEstoque + ' ' + (sel.unidade || 'UN')"
+            [severity]="sel.quantidadeEstoque > 0 ? 'success' : 'danger'"
           ></p-tag>
         </div>
       </div>

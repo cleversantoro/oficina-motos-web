@@ -103,11 +103,11 @@
             <span class="info-value primary">
               {{ veiculo()?.placa || ('Veículo #' + item.veiculoId) }}
             </span>
-            @if (veiculo()?.cor || veiculo()?.anoMod) {
+            @if (veiculo()?.cor || veiculo()?.anoModelo) {
               <span class="info-subtext">
                 {{ veiculo()?.cor || '' }}
-                @if (veiculo()?.cor && veiculo()?.anoMod) { · }
-                @if (veiculo()?.anoMod) { Ano {{ veiculo()?.anoMod }} }
+                @if (veiculo()?.cor && veiculo()?.anoModelo) { · }
+                @if (veiculo()?.anoModelo) { Ano {{ veiculo()?.anoModelo }} }
               </span>
             }
           </div>

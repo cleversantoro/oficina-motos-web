@@ -172,7 +172,7 @@ describe('VeiculoCadastroComponent', () => {
     // Configura placa
     component.form.controls.placa.setValue('BRA2E19');
     component.form.controls.cor.setValue('Azul');
-    component.form.controls.km.setValue('5000');
+    component.form.controls.quilometragem.setValue('5000');
     component.form.controls.proximoKmRevisao.setValue(12000);
 
     expect(component.form.valid).toBe(true);
@@ -185,7 +185,7 @@ describe('VeiculoCadastroComponent', () => {
         placa: 'BRA2E19',
         modeloId: 10,
         cor: 'Azul',
-        km: '5000',
+        quilometragem: '5000',
         proximoKmRevisao: 12000,
       })
     );

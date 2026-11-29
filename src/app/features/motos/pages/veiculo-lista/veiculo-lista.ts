@@ -30,11 +30,11 @@ interface VeiculoApiItem {
   placa?: string | null;
   principal?: boolean;
   modeloId?: number | null;
-  anoFab?: number | null;
-  anoMod?: number | null;
+  anoFabricacao?: number | null;
+  anoModelo?: number | null;
   cor?: string | null;
   combustivel?: string | null;
-  km?: number | string | null;
+  quilometragem?: number | string | null;
   ativo?: boolean;
 }
 
@@ -59,7 +59,7 @@ export interface VeiculoTableRow extends Record<string, unknown> {
   cor: string;
   corHex: string;
   combustivel: string;
-  km: string;
+  quilometragem: string;
   statusLabel: 'Ativo' | 'Inativo';
 }
 
@@ -119,10 +119,10 @@ export class VeiculoLista implements OnInit {
         ? marcasList.find((mk) => mk.id === modeloObj.marcaId)
         : undefined;
 
-      const anoLabel = v.anoFab
-        ? v.anoMod && v.anoMod !== v.anoFab
-          ? `${v.anoFab}/${v.anoMod}`
-          : String(v.anoFab)
+      const anoLabel = v.anoFabricacao
+        ? v.anoModelo && v.anoModelo  !== v.anoFabricacao
+          ? `${v.anoFabricacao}/${v.anoModelo}`
+          : String(v.anoFabricacao)
         : '—';
 
       return {
@@ -135,7 +135,7 @@ export class VeiculoLista implements OnInit {
         cor: v.cor ?? '—',
         corHex: COR_HEX_MAP[v.cor ?? ''] ?? '#64748b',
         combustivel: v.combustivel ?? '—',
-        km: v.km !== null && v.km !== undefined && v.km !== '' ? String(v.km) : '—',
+        quilometragem: v.quilometragem !== null && v.quilometragem !== undefined && v.quilometragem !== '' ? String(v.quilometragem) : '—',
         statusLabel: v.ativo ? 'Ativo' : 'Inativo',
       };
     });
@@ -147,7 +147,7 @@ export class VeiculoLista implements OnInit {
     { field: 'anoLabel', header: 'Ano' },
     { field: 'cor', header: 'Cor', cellTemplate: this.corTpl() },
     { field: 'combustivel', header: 'Combustível' },
-    { field: 'km', header: 'KM', align: 'right' },
+    { field: 'quilometragem', header: 'quilometragem', align: 'right' },
     { field: 'statusLabel', header: 'Status', dataType: 'badge' },
   ]);
 

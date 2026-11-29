@@ -48,13 +48,13 @@ export class EstoquePecaDetalheComponent implements OnInit {
 
   readonly isCritico = computed(() => {
     const p = this.peca();
-    return !!p && p.quantidade < p.estoqueMinimo;
+    return !!p && p.quantidadeEstoque < p.estoqueMinimo;
   });
 
   readonly valorTotalEstoque = computed(() => {
     const p = this.peca();
     if (!p) return 0;
-    return (p.precoUnitario ?? 0) * (p.quantidade ?? 0);
+    return (p.precoVenda ?? 0) * (p.quantidadeEstoque ?? 0);
   });
 
   ngOnInit(): void {

@@ -8,19 +8,33 @@
 export interface FinanceiroMetodoPagamento {
   id: number;
   nome: string;
-  descricao: string | null;
+  tipo?: string;
+  ativo?: boolean;
+  taxaPercentual?: number;
+  taxaFixa?: number;
+  descricao?: string | null;
+  createdAt?: string;
+  updatedAt?: string | null;
 }
 
 export interface FinanceiroPagamento {
   id: number;
-  ordemServicoId: number | null;
-  clienteId: number | null;
-  fornecedorId: number | null;
+  contaPagarId?: number | null;
+  contaReceberId?: number | null;
+  metodoPagamentoId?: number | null;
   valor: number;
-  status: string;
   dataPagamento: string | null;
-  metodoId: number | null;
+  tipo?: string;
+  status: string;
+  referenciaExterna?: string | null;
   observacao: string | null;
+  createdAt?: string;
+  updatedAt?: string | null;
+  // Compatibilidade legado
+  ordemServicoId?: number | null;
+  clienteId?: number | null;
+  fornecedorId?: number | null;
+  metodoId?: number | null;
 }
 
 export interface FinanceiroAnexo {
@@ -32,16 +46,27 @@ export interface FinanceiroAnexo {
   tipo: string | null;
   url: string | null;
   observacao: string | null;
-  dataUpload: string | null;
+  createdAt?: string;
+  updatedAt?: string | null;
+  dataUpload?: string | null;
 }
 
 export interface FinanceiroContaPagar {
   id: number;
   fornecedorId: number | null;
   descricao: string;
+  documento?: string | null;
+  valorOriginal?: number;
+  valorPago?: number;
+  dataEmissao?: string | null;
+  dataVencimento?: string;
+  status: string;
+  observacoes?: string | null;
+  createdAt?: string;
+  updatedAt?: string | null;
+  // Compatibilidade UI/legado
   valor: number;
   vencimento: string;
-  status: string;
   dataPagamento: string | null;
   metodoId: number | null;
   observacao: string | null;
@@ -52,9 +77,17 @@ export interface FinanceiroContaReceber {
   clienteId: number | null;
   ordemServicoId?: number | null;
   descricao: string;
+  valorOriginal?: number;
+  valorRecebido?: number;
+  dataEmissao?: string | null;
+  dataVencimento?: string;
+  status: string;
+  observacoes?: string | null;
+  createdAt?: string;
+  updatedAt?: string | null;
+  // Compatibilidade UI/legado
   valor: number;
   vencimento: string;
-  status: string;
   dataRecebimento: string | null;
   metodoId: number | null;
   observacao: string | null;
@@ -64,21 +97,36 @@ export interface FinanceiroHistorico {
   id: number;
   entidade: string;
   entidadeId: number;
-  dataAlteracao: string;
-  usuario: string | null;
-  campo: string | null;
-  valorAntigo: string | null;
-  valorNovo: string | null;
+  acao?: string;
+  dadosAnteriores?: string | null;
+  dadosNovos?: string | null;
+  usuarioId?: number | null;
+  createdAt?: string;
+  updatedAt?: string | null;
+  // Compatibilidade legado
+  dataAlteracao?: string;
+  usuario?: string | null;
+  campo?: string | null;
+  valorAntigo?: string | null;
+  valorNovo?: string | null;
 }
 
 export interface FinanceiroLancamento {
   id: number;
   tipo: string;
+  categoria?: string | null;
   descricao: string;
   valor: number;
+  dataCompetencia?: string;
   dataLancamento: string;
-  referencia: string | null;
-  observacao: string | null;
+  origemTipo?: string | null;
+  origemId?: number | null;
+  observacoes?: string | null;
+  createdAt?: string;
+  updatedAt?: string | null;
+  // Compatibilidade legado
+  referencia?: string | null;
+  observacao?: string | null;
 }
 
 // ---- Requests ----
